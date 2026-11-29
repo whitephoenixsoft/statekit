@@ -1,7 +1,5 @@
 use std::collections::HashSet;
 
-use crate::Transition;
-
 /// A collection of transition ids.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(crate) struct Transitions {
@@ -30,18 +28,18 @@ impl Transitions {
     }
 
     /// Returns whether a transition exists based on `source` and `target`.
-    pub(crate) fn contains(&self, source: &usize, target: &usize) -> bool {
-        self.edges.contains((source, target))
+    pub(crate) fn contains(&self, source: usize, target: usize) -> bool {
+        self.edges.contains(&(source, target))
     }
 
     /// Returns an iterator over the states directly reachable from `source`.
     ///
     /// The iteration order is unspecified.
-    pub(crate) fn targets_from(&self, source: &usize) -> impl Iterator<Item = &usize> {
+    pub(crate) fn targets_from(&self, source: usize) -> impl Iterator<Item = &usize> {
         self.edges
             .iter()
             .filter(move |(s,_)| *s == source)
-            .map(|(_,t)| *t)
+            .map(|(_,t)| t)
     }
 
     /// Returns an iterator over all source states.

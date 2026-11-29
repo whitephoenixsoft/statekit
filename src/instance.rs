@@ -1,4 +1,4 @@
-use crate::{Machine, MachineInner, StateName, StateError};
+use crate::{Machine, MachineInner, StateError};
 use std::sync::Arc;
 
 /// A mutable state-machine instance backed by an immutable [`Machine`] definition.
@@ -22,7 +22,7 @@ impl MachineInstance {
             });
         } 
         else {
-            return Err(StateError::UnknownInitialState { state: initial });
+            return Err(StateError::UnknownInitialState { state: initial.to_owned() });
         }
     }
 

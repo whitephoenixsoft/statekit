@@ -7,7 +7,7 @@ pub(crate) struct StateRegistry {
 }
 
 impl StateRegistry {
-    pub(crate) fn new() {
+    pub(crate) fn new() -> Self {
         Self {
             states: Vec::new(),
         }
@@ -25,7 +25,7 @@ impl StateRegistry {
     
     /// Insert a state atomically.
     pub(crate) fn get_or_insert(&mut self, name: StateName) -> usize {
-        if let Some(id) = self.id_of(name) {
+        if let Some(id) = self.id_of(&name) {
             return id;
         }
 
@@ -37,7 +37,7 @@ impl StateRegistry {
     /// Returns a state name from an id.
     pub(crate) fn state_of(&self, id: usize) -> Option<&StateName> {
         if id < self.states.len() {
-            return Some(self.states[id]);
+            return Some(&self.states[id]);
         }
         
         None

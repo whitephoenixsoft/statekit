@@ -58,8 +58,8 @@ impl MachineBuilder {
         from: impl AsRef<str>,
         to: impl AsRef<str>,
     ) -> Result<Self, StateError> {
-        let source = StateName::try_from(from)?;
-        let target = StateName::try_from(to)?;
+        let source = StateName::try_from(from.as_ref())?;
+        let target = StateName::try_from(to.as_ref())?;
 
         let source_id = self.states.get_or_insert(source);
         let target_id = self.states.get_or_insert(target);
@@ -91,7 +91,7 @@ impl MachineBuilder {
         mut self,
         state: impl AsRef<str>,
     ) -> Result<Self, StateError> {
-        let state = StateName::try_from(state)?;
+        let state = StateName::try_from(state.as_ref())?;
 
         _ = self.states.get_or_insert(state);
 

@@ -1,4 +1,3 @@
-use crate::StateError;
 use crate::StateName;
 
 /// A validated directed transition between two states.

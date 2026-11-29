@@ -1,4 +1,4 @@
-use crate::{MachineBuilder, StateError, StateRegistry, Transition, Transitions};
+use crate::{StateError, StateName, StateRegistry, Transition, Transitions};
 
 /// The internally shared immutable state-machine definition.
 #[derive(Debug,  Eq)]
@@ -40,13 +40,13 @@ impl MachineInner {
     }
 
     /// Validates that the transition from `from` to `to` is allowed.
-    pub(crate) fn validate_transition(&self, from: &StateName, to: &StateName) -> Result<(), StateError> {
+    pub(crate) fn validate_transition(&self, from: &str, to: &str) -> Result<(), StateError> {
         if self.can_transition(from, to) {
             Ok(())
         } else {
             Err(StateError::InvalidTransition {
-                from: from.as_str(),
-                to: to.as_str(),
+                from: from.to_owned(),
+                to: to.to_owned(),
             })
         }
     }
@@ -70,7 +70,7 @@ impl MachineInner {
     pub(crate) fn targets_from(&self, from: &str) -> impl Iterator<Item = &str> {
         if let Some(source_id) = self.states.id_of_name(from) {
             return self.transitions.targets_from(source_id)
-                .map(|id| self.safe_resolve_id(id))
+                .map(|&id| self.safe_resolve_id(id))
         }
         
         std::iter::empty::<&str>()
@@ -79,7 +79,7 @@ impl MachineInner {
     /// Returns an iterator over all source states.
     pub(crate) fn sources(&self) -> impl Iterator<Item = &str> {
         self.transitions.sources()
-            .map(|id| self.safe_resolve_id(id))
+            .map(|&id| self.safe_resolve_id(id))
     }
 
     /// Returns an iterator over all unique source and target states.
@@ -91,10 +91,12 @@ impl MachineInner {
     /// Returns an iterator over all the transitions in the state machine.
     pub(crate) fn transitions(&self) -> impl Iterator<Item = &Transition> {
         self.transitions.iter()
-            .map(|(sid, tid)| Transition::new( 
-                self.states.stateof(sid).unwrap(),
-                self.states.stateof(tid).unwrap(),
+            .map(|&(sid, tid)| Transition::new( 
+                self.states.state_of(sid).unwrap().clone(),
+                self.states.state_of(tid).unwrap().clone()
             ))
+            .collect::Vec<_>()
+            .into_iter()
     }
 
     ///A state is terminal when it is part of the machine and it has no outgoing transitions.
@@ -114,7 +116,7 @@ impl MachineInner {
     /// Returns whether a state is not part of a transition
     pub(crate) fn is_isolated(&self, state: &str) -> bool {
         if let Some(id) = self.states.id_of_name(state) {
-            return !self.transitions.iter().any(|&(s,t)| s == id || t == id)
+            return !self.transitions.iter().any(|&(s, t)| s == id || t == id)
         }
         
         false
@@ -128,19 +130,24 @@ impl MachineInner {
 
 impl PartialEq for MachineInner {
     fn eq(&self, other: &Self) -> bool {
+        fn get_transitions(m: &MachineInner) -> Vec<(&StateName, &StateName)> {
+            let n: Vec<_> = m.transitions.iter().map(|&(s1, t1)| 
+                (m.states.state_of(s1).unwrap(), m.states.state_of(t1).unwrap()))
+            .collect();
+            n.sort_unstable();
+            n
+        }
+        
         self.states == other.states &&
-            self.transitions.iter().map(|&(s1,t1)| 
-                (self.states.state_of(s1).unwrap(), self.states.state_of(t1).unwrap()))
-            .eq(
-                other.transitions.iter().map(|&(s2,t2)| 
-                    (other.states.state_of(s2).unwrap(), other.states.state_of(t2).unwrap()))
-            )
+            get_transitions(&self) == get_transitions(&other)
+            
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::MachineBuilder;
 
     mod validate_transition {
         use super::*;
