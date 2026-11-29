@@ -135,6 +135,26 @@ impl MachineInstance {
         self.machine.is_terminal(self.state())
     }
 
+    /// Returns true if the state is not part of a transition.
+    ///
+    /// # Examples
+    /// ```
+    /// use statekit::{Machine, StateError};
+    ///
+    /// let machine = Machine::builder()
+    ///     .try_allow("a", "b")?
+    ///     .try_state("c")?
+    ///     .build()?;
+    ///
+    /// let mut instance = machine.instance("a")?;
+    /// let instance2 = machine.instance("c")?;
+    /// assert!(!instance.is_isolated());
+    /// assert!(instance2.is_isolated());
+    ///
+    /// instance.transition_to("b")?;
+    /// assert!(!instance.is_isolated());
+    /// # Ok::<(), StateError>(())
+    /// ```
     pub fn is_isolated(&self) -> bool {
         self.machine.is_isolated(self.state())
     }

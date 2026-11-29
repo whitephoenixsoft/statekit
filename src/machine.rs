@@ -142,6 +142,21 @@ impl Machine {
         self.inner.transition_count()
     }
 
+    /// Returns the number of unique states used by the machine definition.
+    ///
+    /// # Examples
+    /// ```
+    /// use statekit::{Machine, StateError};
+    ///
+    /// let machine = Machine::builder()
+    ///     .try_allow("a", "b")?
+    ///     .try_allow("a", "c")?
+    ///     .try_allow("b", "c")?
+    ///     .build()?;
+    ///
+    /// assert_eq!(machine.state_count(), 3);
+    /// # Ok::<(), StateError>(())
+    /// ```
     pub fn state_count(&self) -> usize {
         self.inner.state_count()
     }
@@ -323,6 +338,26 @@ impl Machine {
         self.inner.is_empty()
     }
 
+    /// Returns whether `state` is not part of a transition.
+    ///
+    /// Unknown states are not considered isolated because they are not
+    /// part of the machine definition.
+    ///
+    /// # Examples
+    /// ```
+    /// use statekit::{Machine, StateError};
+    ///
+    /// let machine = Machine::builder()
+    ///     .try_allow("a", "b")?
+    ///     .try_state("c")?
+    ///     .build()?;
+    ///
+    /// assert!(!machine.is_isolated("a"));
+    /// assert!(!machine.is_isolated("b"));
+    /// assert!(!machine.is_isolated("unknown"));
+    /// assert!(machine.is_isolated("c"));
+    /// # Ok::<(), StateError>(())
+    /// ```
     pub fn is_isolated(&self, state: &str) -> bool {
         self.inner.is_isolated(state)
     }
