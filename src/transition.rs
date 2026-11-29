@@ -66,7 +66,10 @@ mod tests {
 
     #[test]
     fn source_returns_correct_value() -> Result<(), StateError> {
-        let transition = Transition::try_new("1", "2")?;
+        let transition = Transition::new(
+            StateName::try_from("1")?, 
+            StateName::try_from("2")?
+        );
 
         assert_eq!(transition.source(), "1");
 
@@ -75,7 +78,10 @@ mod tests {
 
     #[test]
     fn target_returns_correct_value() -> Result<(), StateError> {
-        let transition = Transition::try_new("1", "2")?;
+        let transition = Transition::new(
+            StateName::try_from("1")?, 
+            StateName::try_from("2")?
+        );
 
         assert_eq!(transition.target(), "2");
 
@@ -84,8 +90,15 @@ mod tests {
 
     #[test]
     fn similar_transitions_are_equal() -> Result<(), StateError> {
-        let transition1 = Transition::try_new("1", "2")?;
-        let transition2 = Transition::try_new("1", "2")?;
+        let transition1 = Transition::new(
+            StateName::try_from("1")?, 
+            StateName::try_from("2")?
+        );
+        
+        let transition2 = Transition::new(
+            StateName::try_from("1")?, 
+            StateName::try_from("2")?
+        );
 
         assert_eq!(transition1, transition2);
 
@@ -94,8 +107,15 @@ mod tests {
 
     #[test]
     fn different_transitions_are_not_equal() -> Result<(), StateError> {
-        let transition1 = Transition::try_new("1", "2")?;
-        let transition2 = Transition::try_new("2", "3")?;
+        let transition1 = Transition::new(
+            StateName::try_from("1")?, 
+            StateName::try_from("2")?
+        );
+        
+        let transition2 = Transition::new(
+            StateName::try_from("2")?, 
+            StateName::try_from("3")?
+        );
 
         assert_ne!(transition1, transition2);
 

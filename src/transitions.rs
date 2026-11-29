@@ -108,7 +108,7 @@ mod tests {
             let mut items = Transitions::new();
             items.insert(1, 2);
 
-            let transitions: Vec<_> = items.iter().collect();
+            let transitions: Vec<_> = items.iter().cloned().collect();
 
             assert_eq!(transitions[0], (1, 2));
         }
@@ -185,7 +185,7 @@ mod tests {
         fn targets_from_no_items_returns_empty() {
             let items = Transitions::new();
 
-            let collected: Vec<_> = items.targets_from(1).collect();
+            let collected: Vec<_> = items.targets_from(1).cloned().collect();
 
             assert!(collected.is_empty());
         }
@@ -196,7 +196,7 @@ mod tests {
 
             items.insert(1, 2);
 
-            let collected: Vec<_> = items.targets_from(3).collect();
+            let collected: Vec<_> = items.targets_from(3).cloned().collect();
 
             assert!(collected.is_empty());
         }
@@ -207,7 +207,7 @@ mod tests {
 
             items.insert(1, 2);
 
-            let collected: Vec<_> = items.targets_from(1).collect();
+            let collected: Vec<_> = items.targets_from(1).cloned().collect();
 
             assert_eq!(collected, vec![2]);
         }
@@ -218,7 +218,7 @@ mod tests {
 
             items.insert(1, 2);
 
-            let collected: Vec<_> = items.targets_from(2).collect();
+            let collected: Vec<_> = items.targets_from(2).cloned().collect();
             
             assert!(collected.is_empty());
         }
@@ -231,7 +231,7 @@ mod tests {
             items.insert(1, 3);
             items.insert(1, 4);
 
-            let mut collected: Vec<_> = items.targets_from(1).collect();
+            let mut collected: Vec<_> = items.targets_from(1).cloned().collect();
             collected.sort();
 
             assert_eq!(collected, vec![2, 3, 4]);
@@ -244,7 +244,7 @@ mod tests {
             items.insert(1, 2);
             items.insert(1, 2);
 
-            let collected: Vec<_> = items.targets_from(1).collect();
+            let collected: Vec<_> = items.targets_from(1).cloned().collect();
 
             assert_eq!(collected, vec![2]);
         }
@@ -257,7 +257,7 @@ mod tests {
         fn sources_no_items_returns_empty() {
             let items = Transitions::new();
 
-            let collected: Vec<_> = items.sources().collect();
+            let collected: Vec<_> = items.sources().cloned().collect();
 
             assert!(collected.is_empty());
         }
@@ -268,7 +268,7 @@ mod tests {
 
             items.insert(1, 2);
 
-            let collected: Vec<_> = items.sources().collect();
+            let collected: Vec<_> = items.sources().cloned().collect();
 
             assert_eq!(collected, vec![1]);
         }
@@ -283,7 +283,7 @@ mod tests {
             items.insert(3, 0);
             items.insert(4, 1);
 
-            let mut collected: Vec<_> = items.sources().collect();
+            let mut collected: Vec<_> = items.sources().cloned().collect();
             collected.sort();
 
             assert_eq!(collected, vec![1, 2, 3, 4]);
