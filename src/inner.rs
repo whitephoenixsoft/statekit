@@ -16,18 +16,23 @@ impl MachineInner {
         Self { states, transitions }
     }
     
-    /// Returns the state from the string literal representation
-    pub(crate) fn state_of_name(&self, name: &str) -> Option<&StateName> {
-        self.states.state_of(self.states.id_of_name(name))
+    /// Returns the state from the id
+    pub(crate) fn state_of(&self, id: usize) -> Option<&StateName> {
+        self.states.state_of(id)
+    }
+    
+    /// Returns the id from the string literal representation
+    pub(crate) fn id_of_name(&self, name: &str) -> Option<usize> {
+        self.states.id_of_name(name)
     }
 
     /// Returns whether the transition from `from` to `to` is allowed.
     pub(crate) fn can_transition(&self, from: &str, to: &str) -> bool {
-        let Some(source) = self.states.id_of_name(from) else {
+        if let Some(source) != self.states.id_of_name(from) {
             return false;
         }
 
-        let Some(target) = self.states.id_of_name(to) else {
+        if let Some(target) != self.states.id_of_name(to) {
             return false;
         }
         

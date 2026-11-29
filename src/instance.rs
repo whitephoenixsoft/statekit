@@ -5,20 +5,20 @@ use std::sync::Arc;
 ///
 /// Each instance maintains its own current state while sharing the
 /// underlying machine definition with other instances.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Eq)]
 pub struct MachineInstance {
     machine: Arc<MachineInner>,
-    current: &StateName,
+    current: usize,
 }
 
 impl MachineInstance {
     /// Returns a MachineInstance. Returns a [`StateError::UnknownInitialState`]
     /// if `initial` is not an existing state.
     pub(crate) fn try_new(machine: Arc<MachineInner>, initial: &str) -> Result<Self, StateError> {
-        if let Some(state) = machine.state_of_name(initial) {
+        if let Some(id) = machine.id_of_name(initial) {
             return Ok(Self {
                 machine,
-                current: state
+                current: id
             });
         } 
         else {
@@ -44,7 +44,7 @@ impl MachineInstance {
     /// # Ok::<(), StateError>(())
     /// ```
     pub fn state(&self) -> &str {
-        self.current.as_str()
+        machine.state_of(self.current).unwrap().as_str()
     }
 
     /// Returns true if the instance can transition to `target`.
@@ -107,8 +107,8 @@ impl MachineInstance {
     pub fn transition_to(&mut self, target: &str) -> Result<(), StateError> {
         self.machine.validate_transition(self.state(), target)?;
         
-        if let Some(state) = machine.state_of_name(target) {
-            self.current = state;
+        if let Some(id) = machine.id_of_name(target) {
+            self.current = id;
         } 
         
         Ok(())
@@ -158,6 +158,12 @@ impl MachineInstance {
     /// ```
     pub fn machine(&self) -> Machine {
         Machine::from_shared(Arc::clone(&self.machine))
+    }
+}
+
+impl PartialEq for MachineInstance {
+    fn eq(&self, other: &Self) -> bool {
+        self.state() == other.state() && self.machine == other.machine
     }
 }
 
