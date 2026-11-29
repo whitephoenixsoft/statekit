@@ -46,7 +46,7 @@ impl Transitions {
     ///
     /// The iteration order is unspecified.
     pub(crate) fn sources(&self) -> impl Iterator<Item = &usize> {
-        let mut unique: HashSet<&usize> = HashSet::new();
+        let mut unique: HashSet<&usize> = HashSet::with_capacity(self.edges.len());
 
         for (source_id, _) in &self.edges {
             unique.insert(source_id);

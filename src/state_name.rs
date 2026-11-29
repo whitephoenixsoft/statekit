@@ -4,7 +4,7 @@ use crate::StateError;
 ///
 /// A `StateName` is guaranteed to be non-empty, not whitespace-only,
 /// and to contain no leading or trailing Unicode whitespace.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Ord, PartialOrd)]
 pub(crate) struct StateName(String);
 
 impl StateName {

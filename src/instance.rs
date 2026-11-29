@@ -44,7 +44,7 @@ impl MachineInstance {
     /// # Ok::<(), StateError>(())
     /// ```
     pub fn state(&self) -> &str {
-        machine.state_of(self.current).unwrap().as_str()
+        self.machine.state_of(self.current).unwrap().as_str()
     }
 
     /// Returns true if the instance can transition to `target`.
@@ -107,7 +107,7 @@ impl MachineInstance {
     pub fn transition_to(&mut self, target: &str) -> Result<(), StateError> {
         self.machine.validate_transition(self.state(), target)?;
         
-        if let Some(id) = machine.id_of_name(target) {
+        if let Some(id) = self.machine.id_of_name(target) {
             self.current = id;
         } 
         

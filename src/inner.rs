@@ -28,15 +28,15 @@ impl MachineInner {
 
     /// Returns whether the transition from `from` to `to` is allowed.
     pub(crate) fn can_transition(&self, from: &str, to: &str) -> bool {
-        if let Some(source) != self.states.id_of_name(from) {
+        let Some(source) = self.states.id_of_name(from) else {
             return false;
-        }
+        };
 
-        if let Some(target) != self.states.id_of_name(to) {
+        let Some(target) = self.states.id_of_name(to) else {
             return false;
-        }
+        };
         
-        self.transitions.contains(source, target);
+        self.transitions.contains(source, target)
     }
 
     /// Validates that the transition from `from` to `to` is allowed.
@@ -67,13 +67,15 @@ impl MachineInner {
     }
 
     /// Returns an iterator over states directly reachable from `from`.
-    pub(crate) fn targets_from(&self, from: &str) -> impl Iterator<Item = &str> {
-        if let Some(source_id) = self.states.id_of_name(from) {
-            return self.transitions.targets_from(source_id)
-                .map(|&id| self.safe_resolve_id(id))
-        }
-        
-        std::iter::empty::<&str>()
+    pub(crate) fn targets_from(
+        &self,
+        from: &str,
+    ) -> impl Iterator<Item = &str> {
+        self.states
+            .id_of_name(from)
+            .into_iter()
+            .flat_map(|id| self.transitions.targets_from(id))
+            .map(|&id| self.safe_resolve_id(id))
     }
 
     /// Returns an iterator over all source states.
@@ -90,13 +92,14 @@ impl MachineInner {
 
     /// Returns an iterator over all the transitions in the state machine.
     pub(crate) fn transitions(&self) -> impl Iterator<Item = &Transition> {
-        self.transitions.iter()
+        let t = self.transitions.iter()
             .map(|&(sid, tid)| Transition::new( 
                 self.states.state_of(sid).unwrap().clone(),
                 self.states.state_of(tid).unwrap().clone()
             ))
-            .collect::Vec<_>()
-            .into_iter()
+            .collect::<Vec<_>>();
+        
+            t.into_iter()
     }
 
     ///A state is terminal when it is part of the machine and it has no outgoing transitions.
@@ -131,7 +134,7 @@ impl MachineInner {
 impl PartialEq for MachineInner {
     fn eq(&self, other: &Self) -> bool {
         fn get_transitions(m: &MachineInner) -> Vec<(&StateName, &StateName)> {
-            let n: Vec<_> = m.transitions.iter().map(|&(s1, t1)| 
+            let mut n: Vec<_> = m.transitions.iter().map(|&(s1, t1)| 
                 (m.states.state_of(s1).unwrap(), m.states.state_of(t1).unwrap()))
             .collect();
             n.sort_unstable();

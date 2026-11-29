@@ -116,7 +116,7 @@ mod tests {
         }
 
         #[test]
-        fn state_registration_is_case_insensitive() -> Result<(), StateError> {
+        fn state_registration_is_case_sensitive() -> Result<(), StateError> {
             let mut registry = StateRegistry::new();
 
             let state = StateName::try_from("a")?;

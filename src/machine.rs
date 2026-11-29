@@ -85,7 +85,7 @@ impl Machine {
     /// # Ok::<(), StateError>(())
     /// ```
     pub fn can_transition(&self, from: &str, to: &str) -> bool {
-        self.inner.can_transition(source, target)
+        self.inner.can_transition(from, to)
     }
 
     /// Validates that the transition from `from` to `to` is allowed.
