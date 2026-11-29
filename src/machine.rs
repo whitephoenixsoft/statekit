@@ -280,7 +280,7 @@ impl Machine {
     /// assert_eq!(edges, vec![("a", "b"), ("b", "c")]);
     /// # Ok::<(), StateError>(())
     /// ```
-    pub fn transitions(&self) -> impl Iterator<Item = &Transition> {
+    pub fn transitions(&self) -> impl Iterator<Item = Transition<'_>> {
         self.inner.transitions()
     }
 

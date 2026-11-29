@@ -91,15 +91,16 @@ impl MachineInner {
     }
 
     /// Returns an iterator over all the transitions in the state machine.
-    pub(crate) fn transitions(&self) -> impl Iterator<Item = &Transition> {
-        let t = self.transitions.iter()
-            .map(|&(sid, tid)| Transition::new( 
-                self.states.state_of(sid).unwrap().clone(),
-                self.states.state_of(tid).unwrap().clone()
-            ))
-            .collect::<Vec<_>>();
-        
-            t.into_iter()
+    pub(crate) fn transitions(
+        &self,
+    ) -> impl Iterator<Item = Transition<'_>> {
+        self.transitions.iter()
+            .map(|&(sid, tid)| {
+                Transition::new(
+                    self.states.state_of(sid).unwrap(),
+                    self.states.state_of(tid).unwrap(),
+                )
+            })
     }
 
     ///A state is terminal when it is part of the machine and it has no outgoing transitions.

@@ -6,6 +6,10 @@ To describe internal domain responsibilities, invariants, relationships, and rep
 
 Context: v0.4 to v0.5
 
+## Guidelines 
+
+Public types and interfaces represent logical concepts and consumer capabilities. They should not expose internal storage or ownership guarantees unless those guarantees are intentional parts of the public contract.
+
 ## Changes
 MachineBuilder
 - Transitions
@@ -71,7 +75,6 @@ Validate and build the machine definition.
 - Transitions for the transitions
 
 ---
----
 ## Machine Inner
 Immutable machine definition.
 
@@ -136,3 +139,19 @@ The semantic identity of the state.
 String
 
 ---
+## Transition
+
+### Responsibilities 
+- Expose a directed relationship between two states.
+### Guarantees
+- Exposes a source state.
+- Exposes a target state.
+- Equality is based on logical endpoints.
+- Does not permit modification of the machine.
+### Ownership decisions
+- Does not require independent ownership.
+- May borrow state identities from the machine.
+### Non-guarantees
+- Internal state IDs.
+- Physical edge representation.
+- Storage location.

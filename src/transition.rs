@@ -5,16 +5,16 @@ use crate::StateName;
 /// A `Transition` guarantees that both state names are valid
 /// and that the source and target states are different.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct Transition {
-    source: StateName,
-    target: StateName,
+pub struct Transition<'a> {
+    source: &'a StateName,
+    target: &'a StateName,
 }
 
-impl Transition {
+impl<'a> Transition<'a> {
     /// Creates a validated transition from `source` to `target`.
     pub(crate) fn new(
-        source: StateName,
-        target: StateName,
+        source: &'a StateName,
+        target: &'a StateName,
     ) -> Self {
         Self { source, target }
     }
@@ -35,7 +35,7 @@ impl Transition {
     /// assert_eq!(source, "a");
     /// # Ok::<(), StateError>(())
     /// ```
-    pub fn source(&self) -> &str {
+    pub fn source(&self) -> &'a str {
         self.source.as_str()
     }
 
@@ -55,7 +55,7 @@ impl Transition {
     /// assert_eq!(target, "b");
     /// # Ok::<(), StateError>(())
     /// ```
-    pub fn target(&self) -> &str {
+    pub fn target(&self) -> &'a str {
         self.target.as_str()
     }
 }
