@@ -24,7 +24,7 @@ impl StateRegistry {
     }
     
     /// Insert a state atomically.
-    pub(crate) get_or_insert(&mut self, name: StateName) -> usize {
+    pub(crate) fn get_or_insert(&mut self, name: StateName) -> usize {
         if let Some(id) = self.id_of(name) {
             return id;
         }
