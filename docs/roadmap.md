@@ -135,13 +135,12 @@ Items to address:
 
 Consider: 
 - adding `try_state` to add an independent list of states (done)
-- adding `sources_to` for incoming states
 - adding `is_isolated` for orphaned single states to machine and machine instance (done)
 - adding `is_empty` to the builder and machine (done)
-- adding `state_count` to machine and machine inner (done)
+- adding `state_count` to machine (done)
 
 Todo:
-- add design document (done)
+- add design document 
 - update specification 
 - adding additional api tests
 - adding additional property tests to cover new invariants
@@ -169,7 +168,20 @@ Consider:
 - updating benchmark documents
 - adding failing historical document examples to preserve traceability. Mark each file with provenance information.
 
-### Phase 10 - Multiple Representations (v0.6)
+### Phase 10 - Extended Data Structure Features (v0.6)
+
+**Goal:** Complete queries for direct neighbors and allow machine instance to find its direct neighbors while traversing.
+
+Consider:
+- adding `sources_to` for incoming states
+- adding `sources` to machine instance 
+- adding `targets` to machine instance
+- adding new memory benchmarks
+- expanding property tests for better coverage
+- adding new performance benchmarks
+- updating benchmark documents
+
+### Phase 11 - Multiple Representations (v0.7)
 
 **Goal:** Update the public runtime model to support different state identities
 
@@ -184,7 +196,7 @@ Runtime state identity / lowering
 - reference MachineInner and make it generic 
 - potentially change Machine to call MachineInner\<S\> with StateName as the type
 
-## Phase 11 - Multiple Representation Tests and Benchmarks (v0.6.1)
+## Phase 12 - Multiple Representation Tests and Benchmarks (v0.7.1)
 
 **Goal:** Update property tests and benchmarks
 
@@ -194,7 +206,7 @@ Consider:
 - adding new performance benchmarks
 - updating benchmark documents
 
-### Phase 12 - Optimization (v0.7)
+### Phase 13 - Optimization (v0.8)
 
 **Goal:** Runtime-oriented internal representation
 Evidence-driven indexing and memory tradeoffs
@@ -213,7 +225,7 @@ Runtime indexing / representation optimization. Examples include:
 - memory benchmarking
 - construction/runtime/memory tradeoff analysis
 
-### Phase 13 - API Freeze (v0.9)
+### Phase 14 - API Freeze (v0.9)
 
 No new features.
 
@@ -225,7 +237,7 @@ Answer questions:
 - Is this the API I'd be happy maintaining for five years?
 
 
-### Phase 14 - Production polish (v1.0)
+### Phase 15 - Production polish (v1.0)
 
 Only when the API seems acceptable.
 
