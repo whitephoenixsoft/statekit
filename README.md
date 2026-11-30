@@ -26,6 +26,10 @@ Statekit is under active development.
 
 Current release: v0.4.1
 
+Version in development: v0.5
+
+THIS PAGE DOES NOT YET REFLECT FEATURES IN DEVELOPMENT.
+
 Statekit follows semantic versioning. As a pre-1.0 crate, its public API may evolve between minor releases.
 
 ## Installation
