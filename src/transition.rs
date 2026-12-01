@@ -63,12 +63,16 @@ impl<'a> Transition<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::StateError;
 
     #[test]
     fn source_returns_correct_value() -> Result<(), StateError> {
+        let state1 = StateName::try_from("1")?;
+        let state2 = StateName::try_from("2")?;
+        
         let transition = Transition::new(
-            StateName::try_from("1")?, 
-            StateName::try_from("2")?
+            &state1, 
+            &state2
         );
 
         assert_eq!(transition.source(), "1");
@@ -78,9 +82,12 @@ mod tests {
 
     #[test]
     fn target_returns_correct_value() -> Result<(), StateError> {
+        let state1 = StateName::try_from("1")?;
+        let state2 = StateName::try_from("2")?;
+        
         let transition = Transition::new(
-            StateName::try_from("1")?, 
-            StateName::try_from("2")?
+            &state1, 
+            &state2
         );
 
         assert_eq!(transition.target(), "2");
@@ -90,14 +97,17 @@ mod tests {
 
     #[test]
     fn similar_transitions_are_equal() -> Result<(), StateError> {
+        let state1 = StateName::try_from("1")?;
+        let state2 = StateName::try_from("2")?;
+        
         let transition1 = Transition::new(
-            StateName::try_from("1")?, 
-            StateName::try_from("2")?
+            &state1, 
+            &state2
         );
         
         let transition2 = Transition::new(
-            StateName::try_from("1")?, 
-            StateName::try_from("2")?
+            &state1, 
+            &state2
         );
 
         assert_eq!(transition1, transition2);
@@ -107,14 +117,17 @@ mod tests {
 
     #[test]
     fn different_transitions_are_not_equal() -> Result<(), StateError> {
+        let state1 = StateName::try_from("1")?;
+        let state2 = StateName::try_from("2")?;
+        let state3 = StateName::try_from("3")?;
         let transition1 = Transition::new(
-            StateName::try_from("1")?, 
-            StateName::try_from("2")?
+            &state1, 
+            &state2
         );
         
         let transition2 = Transition::new(
-            StateName::try_from("2")?, 
-            StateName::try_from("3")?
+            &state2, 
+            &state3
         );
 
         assert_ne!(transition1, transition2);

@@ -59,7 +59,6 @@ impl Transitions {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::StateError;
     
     mod len {
         use super::*;

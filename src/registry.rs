@@ -150,16 +150,15 @@ mod tests {
             let mut registry = StateRegistry::new();
             let mut registered_ids = Vec::new();
 
-            for i:i32 in 0..5 {
+            for i in 0usize..5 {
                 let s = i.to_string();
                 
-                let state = StateName::try_from(i.as_str())?;
+                let state = StateName::try_from(s)?;
                 registered_ids.push(registry.get_or_insert(state));
             }
             
-            for i:i32 in 0..5 {
-                let s = i.to_string();
-                assert_eq!(registered_ids[i], s);
+            for i in 0usize..5 {
+                assert_eq!(registered_ids[i], i);
             }
 
             Ok(())
@@ -170,16 +169,16 @@ mod tests {
             let mut registry = StateRegistry::new();
             let mut registered_ids = Vec::new();
 
-            for i: i32 in 0..5 {
+            for i in 0usize..5 {
                 let s = i.to_string();
                 
-                let state = StateName::try_from(i.as_str())?;
+                let state = StateName::try_from(s)?;
                 registered_ids.push(registry.get_or_insert(state));
             }
             
-            for i: i32 in 0..5 {
+            for i in 0usize..5 {
                 let s = i.to_string();
-                let state = StateName::try_from(i.as_str())?;
+                let state = StateName::try_from(s)?;
                 assert_eq!(registered_ids[i], registry.get_or_insert(state));
             }
 
@@ -325,7 +324,7 @@ mod tests {
             
             registry.get_or_insert(state);
 
-            assert_eq!(registry.state_of(0), Some(state2));
+            assert_eq!(registry.state_of(0), Some(&state2));
 
             Ok(())
         }
@@ -348,17 +347,17 @@ mod tests {
             let mut registry = StateRegistry::new();
             let mut registered_ids = Vec::new();
 
-            for i: i32 in 0..5 {
+            for i in 0usize..5 {
                 let s = i.to_string();
                 
-                let state = StateName::try_from(i.as_str())?;
+                let state = StateName::try_from(s)?;
                 registered_ids.push(registry.get_or_insert(state));
             }
             
-            for i: i32 in 0..5 {
+            for i in 0usize..5 {
                 let s = i.to_string();
-                let state = StateName::try_from(i.as_str())?;
-                assert_eq!(registry.state_of(registered_ids[i]), state);
+                let state = StateName::try_from(s)?;
+                assert_eq!(registry.state_of(registered_ids[i]), Some(&state));
             }
              
             Ok(())
@@ -424,8 +423,6 @@ mod tests {
             }
             
             let mut collected: Vec<_> = registry.states().map(|s| s.as_str()).collect();
-
-            let mut collected: Vec<_> = items.states().collect();
             collected.sort();
 
             assert_eq!(collected, vec!["1", "2", "3", "4"]);

@@ -236,9 +236,11 @@ mod tests {
         }
 
         #[test]
-        fn transition_count_empty_returns_zero() {
+        fn transition_count_empty_returns_zero()  -> Result<(), StateError> {
             let m = MachineBuilder::new().build_inner()?;
             assert_eq!(m.transition_count(), 0);
+            
+            Ok(())
         }
     }
 
@@ -309,8 +311,6 @@ mod tests {
             let m = MachineBuilder::new()
                 .try_allow("start", "finish")?
                 .build_inner()?;
-
-            let m = MachineInner::new(transitions);
 
             assert!(!m.contains_state(" start"));
 
@@ -432,10 +432,12 @@ mod tests {
         }
 
         #[test]
-        fn targets_from_empty_returns_zero() {
+        fn targets_from_empty_returns_zero() -> Result<(), StateError> {
             let m = MachineBuilder::new().build_inner()?;
             let targets: Vec<_> = m.targets_from("start").collect();
             assert!(targets.is_empty());
+            
+            Ok(())
         }
     }
 
@@ -471,9 +473,9 @@ mod tests {
         #[test]
         fn returns_all_source_states() -> Result<(), StateError> {
             let m = MachineBuilder::new()
-                .try_new("1", "0")?
-                .try_new("2", "0")?
-                .try_new("3", "0")?
+                .try_allow("1", "0")?
+                .try_allow("2", "0")?
+                .try_allow("3", "0")?
                 .build_inner()?;
 
             let mut sources: Vec<_> = m.sources().collect();
@@ -485,10 +487,12 @@ mod tests {
         }
 
         #[test]
-        fn sources_empty_returns_zero() {
+        fn sources_empty_returns_zero()  -> Result<(), StateError> {
             let m = MachineBuilder::new().build_inner()?;
             let sources: Vec<_> = m.sources().collect();
             assert!(sources.is_empty());
+            
+            Ok(())
         }
     }
 
@@ -554,10 +558,12 @@ mod tests {
         }
 
         #[test]
-        fn states_empty_returns_zero() {
+        fn states_empty_returns_zero() -> Result<(), StateError> {
             let m = MachineBuilder::new().build_inner()?;
             let states: Vec<_> = m.states().collect();
             assert!(states.is_empty());
+            
+            Ok(())
         }
     }
 
@@ -608,10 +614,12 @@ mod tests {
         }
 
         #[test]
-        fn transitions_empty_returns_zero() {
+        fn transitions_empty_returns_zero() -> Result<(), StateError> {
             let m = MachineBuilder::new().build_inner()?;
             let t: Vec<_> = m.transitions().collect();
             assert!(t.is_empty());
+            
+            Ok(())
         }
     }
 
@@ -754,10 +762,12 @@ mod tests {
         }
 
         #[test]
-        fn empty_machines_are_equal() {
+        fn empty_machines_are_equal() -> Result<(), StateError> {
             let m1 = MachineBuilder::new().build_inner()?;
             let m2 = MachineBuilder::new().build_inner()?;
             assert_eq!(m1, m2);
+            
+            Ok(())
         }
     }
 
@@ -765,10 +775,12 @@ mod tests {
         use super::*;
 
         #[test]
-        fn is_empty_no_items() {
+        fn is_empty_no_items() -> Result<(), StateError> {
             let m = MachineBuilder::new().build_inner()?;
 
             assert!(m.is_empty());
+            
+            Ok(())
         }
 
         #[test]
