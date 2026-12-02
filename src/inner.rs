@@ -106,7 +106,7 @@ impl MachineInner {
     ///A state is terminal when it is part of the machine and it has no outgoing transitions.
     pub(crate) fn is_terminal(&self, state: &str) -> bool {
         if let Some(id) = self.states.id_of_name(state) {
-            return self.transitions.targets_from(id).next().is_none();
+            return self.transitions.iter().any(|(_,t)| *t == id) && !self.transitions.iter().any(|(s,_)| *s == id);
         }
         
         false
@@ -693,6 +693,17 @@ mod tests {
 
             Ok(())
         }
+        
+        #[test]
+        fn single_state_returns_false() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_state("1")?
+                .build_inner()?;
+
+            assert!(!m.is_terminal("1"));
+
+            Ok(())
+        }
     }
 
     mod partial_eq {
@@ -790,6 +801,102 @@ mod tests {
                 .build_inner()?;
 
             assert!(!m.is_empty());
+
+            Ok(())
+        }
+    }
+    
+    mod state_count {
+        use super::*;
+        
+        #[test]
+        fn no_items_returns_0_items() -> Result<(), StateError> {
+            let m = MachineBuilder::new().build_inner()?;
+
+            assert_eq!(m.state_count(), 0);
+            
+            Ok(())
+        }
+        
+        #[test]
+        fn transition_returns_2_items() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_allow("2", "1")?
+                .build_inner()?;
+
+            assert_eq!(m.state_count(), 2);
+
+            Ok(())
+        }
+        
+        #[test]
+        fn overlapping_transition_and_state_returns_2_item() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+            .try_state("1")?
+            .try_allow("2", "1")?
+            .build_inner()?;
+
+            assert_eq!(m.state_count(), 2);
+
+            Ok(())
+        }
+        
+        #[test]
+        fn try_state_returns_1_item() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_state("1")?
+                .build_inner()?;
+
+            assert_eq!(m.state_count(), 1);
+
+            Ok(())
+        }
+    }
+    
+    mod is_isolated {
+        use super::*;
+        
+        #[test]
+        fn single_state_returns_true() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_state("1")?
+                .build_inner()?;
+
+            assert!(m.is_isolated("1"));
+
+            Ok(())
+        }
+        
+        #[test]
+        fn transition_source_returns_false() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_allow("1", "2")?
+                .build_inner()?;
+
+            assert!(!m.is_isolated("1"));
+
+            Ok(())
+        }
+        
+        #[test]
+        fn transition_target_returns_false() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_allow("1", "2")?
+                .build_inner()?;
+
+            assert!(!m.is_isolated("2"));
+
+            Ok(())
+        }
+        
+        #[test]
+        fn transition_state_mixed_returns_false() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_state("1")?
+                .try_allow("1", "2")?
+                .build_inner()?;
+
+            assert!(!m.is_isolated("1"));
 
             Ok(())
         }
