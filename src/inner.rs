@@ -106,7 +106,7 @@ impl MachineInner {
     ///A state is terminal when it is part of the machine and it has no outgoing transitions.
     pub(crate) fn is_terminal(&self, state: &str) -> bool {
         if let Some(id) = self.states.id_of_name(state) {
-            return self.transitions.iter().any(|(_,t)| *t == id) && !self.transitions.iter().any(|(s,_)| *s == id);
+            return self.transitions.targets_from(id).next().is_none();
         }
         
         false
@@ -695,12 +695,12 @@ mod tests {
         }
         
         #[test]
-        fn single_state_returns_false() -> Result<(), StateError> {
+        fn single_state_returns_true() -> Result<(), StateError> {
             let m = MachineBuilder::new()
                 .try_state("1")?
                 .build_inner()?;
 
-            assert!(!m.is_terminal("1"));
+            assert!(m.is_terminal("1"));
 
             Ok(())
         }

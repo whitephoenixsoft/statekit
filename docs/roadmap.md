@@ -151,11 +151,11 @@ Todo:
 - move broken document example tests to compile-test fail doc folder 
 
 Items to address:
-- States may exist independently of transitions
-- Machine equality includes both states and transitions
-- Transition endpoints may continue to introduce state implicitly
-- states are isolated when they are not in a transition
-- Isolated states are also terminal states because they have no outgoing transitions.
+- States may exist independently of transitions (done)
+- Machine equality includes both states and transitions (done)
+- Transition endpoints may continue to introduce state implicitly (done)
+- states are isolated when they are not in a transition (done)
+- Isolated states are also terminal states because they have no outgoing transitions. (done)
 
 ### Phase 9 - Data Structure Tests and Benchmarks (v0.5.1)
 
