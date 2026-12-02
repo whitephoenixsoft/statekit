@@ -60,6 +60,38 @@ impl Transitions {
 mod tests {
     use super::*;
     
+    mod insert {
+        use super::*;
+        
+        #[test]
+        fn self_transition_is_valid() {
+            let mut transitions = Transitions::new();
+
+            transitions.insert(1, 1);
+
+            assert_eq!(transitions.len(), 1);
+        }
+        
+        #[test]
+        fn edge_is_valid() {
+            let mut transitions = Transitions::new();
+
+            transitions.insert(1, 2);
+
+            assert_eq!(transitions.len(), 1);
+        }
+        
+        #[test]
+        fn cyclical_edges_are_valid() {
+            let mut transitions = Transitions::new();
+
+            transitions.insert(1, 2);
+            transitions.insert(2, 1);
+
+            assert_eq!(transitions.len(), 2);
+        }
+    }
+    
     mod len {
         use super::*;
 
