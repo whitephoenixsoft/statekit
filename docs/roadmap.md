@@ -143,10 +143,9 @@ Todo:
 - add design document 
 - update specification 
 - adding additional api tests
-- adding additional property tests to cover new invariants
 - update outline documents
 - update README with new examples 
-- add doc tests
+- add doc tests (done)
 - update GitHub description 
 - move broken document example tests to compile-test fail doc folder 
 
@@ -163,9 +162,10 @@ Items to address:
 
 Consider:
 - adding new memory benchmarks
-- expanding property tests for better coverage
+- adding additional property tests to cover new invariants
 - adding new performance benchmarks
 - updating benchmark documents
+- update outline documents
 - adding failing historical document examples to preserve traceability. Mark each file with provenance information.
 
 ### Phase 10 - Extended Data Structure Features (v0.6)
