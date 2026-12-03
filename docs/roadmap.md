@@ -142,7 +142,7 @@ Consider:
 Todo:
 - add design document 
 - update specification 
-- adding additional api tests
+- adding additional api tests (done)
 - update outline documents
 - update README with new examples 
 - add doc tests (done)
