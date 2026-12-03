@@ -890,6 +890,17 @@ mod tests {
         }
         
         #[test]
+        fn self_transition_returns_false() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_allow("2", "2")?
+                .build_inner()?;
+
+            assert!(!m.is_isolated("2"));
+
+            Ok(())
+        }
+        
+        #[test]
         fn transition_state_mixed_returns_false() -> Result<(), StateError> {
             let m = MachineBuilder::new()
                 .try_state("1")?
@@ -897,6 +908,18 @@ mod tests {
                 .build_inner()?;
 
             assert!(!m.is_isolated("1"));
+
+            Ok(())
+        }
+        
+        #[test]
+        fn connected_transition_returns_false() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_allow("1", "2")?
+                .try_allow("2", "3")?
+                .build_inner()?;
+
+            assert!(!m.is_isolated("2"));
 
             Ok(())
         }
