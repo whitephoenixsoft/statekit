@@ -174,12 +174,20 @@ Consider:
 
 Consider:
 - adding `sources_to` for incoming states
+- adding `is_source` for states with no incoming transactions 
 - adding `sources` to machine instance 
 - adding `targets` to machine instance
 - adding new memory benchmarks
 - expanding property tests for better coverage
 - adding new performance benchmarks
 - updating benchmark documents
+
+Items to address:
+- `is_isolated` is both a source and a terminal state.
+- an independent state is both a source and a terminal state because it's isolated.
+- an unknown state is not isolated, a source, or terminal.
+- self transitions are not isolated, a source, or terminal.
+- states with both incoming and outgoing transitions are not isolated, a source, or terminal.
 
 ### Phase 11 - Multiple Representations (v0.7)
 
