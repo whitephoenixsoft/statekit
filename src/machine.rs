@@ -11,14 +11,14 @@ pub struct Machine {
 }
 
 impl Machine {
-    /// Constructs a machine from validated transitions.
+    /// Constructs a machine from a new MachineInner.
     pub(crate) fn new(inner: MachineInner) -> Self {
         Self {
             inner: Arc::new(inner),
         }
     }
 
-    /// Constructs a machine handle from existing MachineInner.
+    /// Constructs a machine handle from an already shared MachineInner.
     pub(crate) fn from_shared(inner: Arc<MachineInner>) -> Self {
         Self { inner }
     }
@@ -161,7 +161,7 @@ impl Machine {
         self.inner.state_count()
     }
 
-    /// Returns whether `state` appears as either endpoint of a transition.
+    /// Returns the unique states of the machine definition.
     ///
     /// # Examples
     /// ```
@@ -249,7 +249,7 @@ impl Machine {
         self.inner.sources()
     }
 
-    /// Returns an iterator over all unique source and target states.
+    /// Returns an iterator over all unique states.
     ///
     /// The iteration order is unspecified.
     ///
