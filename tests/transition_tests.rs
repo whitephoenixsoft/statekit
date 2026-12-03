@@ -6,6 +6,7 @@ fn workflow_machine() -> Result<Machine, StateError> {
         .try_allow("queued", "running")?
         .try_allow("running", "completed")?
         .try_allow("running", "failed")?
+        .try_state("idle")?
         .build()
 }
 
@@ -61,7 +62,7 @@ fn exposes_machine_structure_for_inspection() -> Result<(), StateError> {
     let mut states: Vec<_> = machine.states().collect();
     states.sort();
 
-    assert_eq!(states, vec!["completed", "failed", "queued", "running"]);
+    assert_eq!(states, vec!["completed", "failed", "idle", "queued", "running"]);
 
     let mut transitions: Vec<_> = machine
         .transitions()
@@ -119,6 +120,21 @@ fn terminal_states_report_correctly() -> Result<(), StateError> {
     assert!(machine.is_terminal("failed"));
 
     assert!(!machine.is_terminal("queued"));
+    
+    assert!(machine.is_terminal("idle"));
+
+    Ok(())
+}
+
+#[test]
+fn isolated_states_report_correctly() -> Result<(), StateError> {
+    let machine = workflow_machine()?;
+
+    assert!(!machine.is_isolated("failed"));
+
+    assert!(!machine.is_isolated("queued"));
+    
+    assert!(machine.is_isolated("idle"));
 
     Ok(())
 }
@@ -201,7 +217,8 @@ fn empty_builder_builds_valid_machine() -> Result<(), StateError> {
     let machine = Machine::builder().build()?;
 
     assert_eq!(machine.transition_count(), 0);
-    assert_eq!(machine.states().count(), 0);
+    assert_eq!(machine.state_count(), 0);
+    assert!(machine.is_empty());
 
     Ok(())
 }
