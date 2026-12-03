@@ -734,8 +734,9 @@ mod tests {
         #[test]
         fn isolated_state_is_terminal() -> Result<(), StateError> {
             let machine = Machine::builder().try_state("1")?.build()?;
-
-            assert!(machine.is_terminal("1"));
+            
+            assert!(machine.is_isolated("1"));
+assert!(machine.is_terminal("1"));
 
             Ok(())
         }

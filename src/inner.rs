@@ -795,9 +795,32 @@ mod tests {
         }
 
         #[test]
-        fn is_empty_items() -> Result<(), StateError> {
+        fn is_empty_transitions() -> Result<(), StateError> {
             let m = MachineBuilder::new()
                 .try_allow("2", "1")?
+                .build_inner()?;
+
+            assert!(!m.is_empty());
+
+            Ok(())
+        }
+        
+        #[test]
+        fn is_empty_state() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_state("2")?
+                .build_inner()?;
+
+            assert!(!m.is_empty());
+
+            Ok(())
+        }
+        
+        #[test]
+        fn is_empty_transitions_and_state() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_allow("2", "1")?
+                .try_state("4")?
                 .build_inner()?;
 
             assert!(!m.is_empty());
@@ -868,7 +891,7 @@ mod tests {
         }
         
         #[test]
-        fn transition_source_returns_false() -> Result<(), StateError> {
+        fn outgoing_source_returns_false() -> Result<(), StateError> {
             let m = MachineBuilder::new()
                 .try_allow("1", "2")?
                 .build_inner()?;
@@ -879,7 +902,7 @@ mod tests {
         }
         
         #[test]
-        fn transition_target_returns_false() -> Result<(), StateError> {
+        fn incoming_target_returns_false() -> Result<(), StateError> {
             let m = MachineBuilder::new()
                 .try_allow("1", "2")?
                 .build_inner()?;
@@ -913,13 +936,25 @@ mod tests {
         }
         
         #[test]
-        fn connected_transition_returns_false() -> Result<(), StateError> {
+        fn incoming_and_outgoing_returns_false() -> Result<(), StateError> {
             let m = MachineBuilder::new()
                 .try_allow("1", "2")?
                 .try_allow("2", "3")?
                 .build_inner()?;
 
             assert!(!m.is_isolated("2"));
+
+            Ok(())
+        }
+        
+        #[test]
+        fn unknown_state_returns_false() -> Result<(), StateError> {
+            let m = MachineBuilder::new()
+                .try_state("0")?
+                .try_allow("1", "2")?
+                .build_inner()?;
+
+            assert!(!m.is_isolated("3"));
 
             Ok(())
         }
