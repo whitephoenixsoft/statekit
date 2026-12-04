@@ -160,8 +160,9 @@ impl Machine {
     pub fn state_count(&self) -> usize {
         self.inner.state_count()
     }
-
-    /// Returns the unique states of the machine definition.
+    
+    /// Returns whether the given state belongs
+    /// to the machine definition.
     ///
     /// # Examples
     /// ```
