@@ -173,10 +173,10 @@ Consider:
 **Goal:** Complete queries for direct neighbors and allow machine instance to find its direct neighbors while traversing.
 
 Consider:
-- adding `sources_to` for incoming states
-- adding `is_source` for states with no incoming transactions 
-- adding `sources` to machine instance 
-- adding `targets` to machine instance
+- adding `sources_to` for iterating incoming states.
+- adding `is_source` for states with no incoming transactions. 
+- adding `sources` to machine instance, mapping to `machine.sources_to`.
+- adding `targets` to machine instance, mapping to `machine.targets_from`.
 - adding new memory benchmarks
 - expanding property tests for better coverage
 - adding new performance benchmarks
@@ -188,6 +188,8 @@ Items to address:
 - an unknown state is not isolated, a source, or terminal.
 - self transitions are not isolated, a source, or terminal.
 - states with both incoming and outgoing transitions are not isolated, a source, or terminal.
+- `is_source` classifies states mathematically if they are a source, regardless of a transition.
+- `sources` and `sources_to` is strictly based on states in a transition.
 
 ### Phase 11 - Multiple Representations (v0.7)
 
