@@ -16,6 +16,14 @@ It is not intended to replace specifications, roadmaps, tests, benchmarks, sourc
 
 A lightweight, immutable structure for validating, inspecting, and analyzing directed state relationships.
 
+## Capabilities 
+
+**CAP-001: Immutable Machine Definition**
+Provide an immutable machine definition that allows queries to states that have directed relationships.
+
+**CAP-002: Traversable Machine Instance**
+Provide a instance of the machine definition can traverse directed state relationships.
+
 ## Intents
 
 **I-001: Runtime Use**
@@ -64,7 +72,7 @@ Duplicate transitions with the same source and target represent the same logical
 State names are case sensitive.
 
 **INV-006: Runtime Configuration**
-A state machine can be configured from data during application runtime.
+A machine definition can be configured from data during application runtime.
 
 **INV-007: Earliest Valid Error Detection**
 Validation errors are reported at the earliest point at which they can be determined to be invalid.
@@ -76,7 +84,7 @@ State errors implement the standard Rust error interface and remain straightforw
 Machine instances can safely share an immutable machine definition.
 
 **INV-010: Valid Traversal**
-A machine instance can transition only along transitions allowed by its machine.
+A machine instance can transition only along transitions allowed by its machine definition.
 
 **INV-011: Safe Traversal Failure**
 Failed instance transitions have no observable effect.
@@ -91,16 +99,16 @@ Machine equality reflects machine definition, not shared allocation identity. A 
 Instances on equal machine definitions and in the same state are equal. This is because two instances can be in the same logical traversal position.
 
 **INV-015: States are independent of transitions**
-A state may exist in the machine without participating in any transition. Every transition endpoint must belong to the machine's state set.
+A state may exist in the machine definition without participating in any transition. Every transition endpoint must belong to the machine's state set.
 
 **INV-016: Isolated State Semantics**
-A state is isolated if and only if it has no incoming or outgoing transitions, including self-transitions.
+A state is isolated if and only if it has no incoming or outgoing transitions.
 
 **INV-017: Logical State Uniqueness**
 Duplicate states with the same name or identifier represent the same logical state.
 
 **INV-018: Terminality is transition independent**
-A state belonging to the machine is terminal if and only if it has no outgoing transitions.
+A state belonging to the machine definition is terminal if and only if it has no outgoing transitions.
 
 ## Decisions
 
@@ -193,3 +201,8 @@ A state belonging to the machine is terminal if and only if it has no outgoing t
 Supports: I-002, I-003, I-005
 Preserves: BI-001, BI-002
 Reason: A focused structural foundation keeps Statekit small, reusable, evolvable, and correct while avoiding unnecessary execution semantics, domain policy, and framework complexity.
+
+**D-014: Compile-Time Tests with  `trybuild`**
+> Statekit uses `trybuild` for compile-time tests
+
+Reason: Certain invariants such as immutability invariants can only be verified during compilation. Additionally, compile-time tests allow for historical verification of code example validity in documents such as the project README.
