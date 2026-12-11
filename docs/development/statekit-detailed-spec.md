@@ -1,62 +1,24 @@
+---
+project: statekit
+category: specification
+category-level: detailed
+status: draft
+version: 0.5
+review-status: needs-review
+---
 # Statekit Detailed Specification
 
 ## Purpose
 
 To describe internal domain responsibilities, invariants, relationships, and representations.
 
-Context: v0.4 to v0.5
-
 ## Guidelines 
 
 Public types and interfaces represent logical concepts and consumer capabilities. They should not expose internal storage or ownership guarantees unless those guarantees are intentional parts of the public contract.
 
-## Changes
-MachineBuilder
-- Transitions
-- try allows the str as API
-- try from str to StateName 
-- adds state directly to Transitions
-- resolves id from Transitions 
-- adds source and target IDs directly to Transitions 
-- creates MachineInner with Transitions 
-- creates Machine with MachineInner 
-- manual PartialEq implementation 
-
-Machine
-- Arc of MachineInner
-- creates MachineInstance with Machine and StateName 
-
-MachineInstance
-- Arc of MachineInner 
-- state as StateName
-
-MachineInner
-- Transitions 
-- translates StateName Iterators to &str
-- translates &str queries into StateName
-
-Transitions
-- Vec of StateName for states
-- HashSet of (usize, usize) for edges
-- yields Transition on demand 
-    - (usize, usize) to source, target
-- adds StateName 
-- adds transitions usize id
-- resolved state id usize (maybe also get_or_insert_state )
-- Iterators return &StateName
-
-Transition
-- source of StateName 
-- target of StateName 
-- continues to own these values to simplify interface 
-
-StateName 
-- String
-- clone for use in Transition
-
 ---
 ## Machine
-Shared Public immutable machine definition
+Shared Public immutable machine definition handle.
 
 ### Representation
 ARC of Machine Inner.
@@ -155,3 +117,6 @@ String
 - Internal state IDs.
 - Physical edge representation.
 - Storage location.
+### Representation 
+- source: Reference of StateName 
+- target: Reference of StateName 
