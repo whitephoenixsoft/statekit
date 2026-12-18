@@ -38,8 +38,8 @@ impl Transitions {
     pub(crate) fn targets_from(&self, source: usize) -> impl Iterator<Item = &usize> {
         self.edges
             .iter()
-            .filter(move |(s,_)| *s == source)
-            .map(|(_,t)| t)
+            .filter(move |(s, _)| *s == source)
+            .map(|(_, t)| t)
     }
 
     /// Returns an iterator over all source states.
@@ -59,10 +59,10 @@ impl Transitions {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     mod insert {
         use super::*;
-        
+
         #[test]
         fn self_transition_is_valid() {
             let mut transitions = Transitions::new();
@@ -71,7 +71,7 @@ mod tests {
 
             assert_eq!(transitions.len(), 1);
         }
-        
+
         #[test]
         fn edge_is_valid() {
             let mut transitions = Transitions::new();
@@ -80,7 +80,7 @@ mod tests {
 
             assert_eq!(transitions.len(), 1);
         }
-        
+
         #[test]
         fn cyclical_edges_are_valid() {
             let mut transitions = Transitions::new();
@@ -91,7 +91,7 @@ mod tests {
             assert_eq!(transitions.len(), 2);
         }
     }
-    
+
     mod len {
         use super::*;
 
@@ -117,7 +117,7 @@ mod tests {
 
             items.insert(0, 0);
             items.insert(0, 0);
-            
+
             assert_eq!(items.len(), 1);
         }
     }
@@ -169,7 +169,7 @@ mod tests {
             assert_eq!(transitions.len(), 4);
         }
     }
-    
+
     mod contains {
         use super::*;
 
@@ -208,7 +208,7 @@ mod tests {
             assert!(!items.contains(2, 1));
         }
     }
-    
+
     mod targets_from {
         use super::*;
 
@@ -250,7 +250,7 @@ mod tests {
             items.insert(1, 2);
 
             let collected: Vec<_> = items.targets_from(2).cloned().collect();
-            
+
             assert!(collected.is_empty());
         }
 
@@ -320,7 +320,7 @@ mod tests {
             assert_eq!(collected, vec![1, 2, 3, 4]);
         }
     }
- 
+
     mod equality {
         use super::*;
 
@@ -332,15 +332,15 @@ mod tests {
 
             assert_eq!(items1, items2);
         }
-        
+
         #[test]
         fn similar_transitions_are_equal() {
             let mut items1 = Transitions::new();
-            
+
             items1.insert(1, 2);
 
             let mut items2 = Transitions::new();
-            
+
             items2.insert(1, 2);
 
             assert_eq!(items1, items2);
@@ -349,24 +349,24 @@ mod tests {
         #[test]
         fn different_transitions_are_not_equal() {
             let mut items1 = Transitions::new();
-            
+
             items1.insert(1, 2);
 
             let mut items2 = Transitions::new();
-            
+
             items2.insert(2, 1);
 
             assert_ne!(items1, items2);
         }
-        
+
         #[test]
         fn different_length_transitions_are_not_equal() {
             let mut items1 = Transitions::new();
-            
+
             items1.insert(1, 2);
 
             let mut items2 = Transitions::new();
-            
+
             items1.insert(1, 2);
             items2.insert(2, 1);
 

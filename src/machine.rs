@@ -160,7 +160,7 @@ impl Machine {
     pub fn state_count(&self) -> usize {
         self.inner.state_count()
     }
-    
+
     /// Returns whether the given state belongs
     /// to the machine definition.
     ///
@@ -731,13 +731,13 @@ mod tests {
 
             Ok(())
         }
-        
+
         #[test]
         fn isolated_state_is_terminal() -> Result<(), StateError> {
             let machine = Machine::builder().try_state("1")?.build()?;
-            
+
             assert!(machine.is_isolated("1"));
-assert!(machine.is_terminal("1"));
+            assert!(machine.is_terminal("1"));
 
             Ok(())
         }
@@ -788,61 +788,53 @@ assert!(machine.is_terminal("1"));
             Ok(())
         }
     }
-    
+
     mod is_isolated {
         use super::*;
-        
+
         #[test]
         fn single_state_returns_true() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_state("1")?
-                .build()?;
+            let m = MachineBuilder::new().try_state("1")?.build()?;
 
             assert!(m.is_isolated("1"));
 
             Ok(())
         }
-        
+
         #[test]
         fn transition_source_returns_false() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build()?;
+            let m = MachineBuilder::new().try_allow("1", "2")?.build()?;
 
             assert!(!m.is_isolated("1"));
 
             Ok(())
         }
     }
-    
+
     mod state_count {
         use super::*;
-        
+
         #[test]
         fn no_items_returns_0_items() -> Result<(), StateError> {
             let m = MachineBuilder::new().build()?;
 
             assert_eq!(m.state_count(), 0);
-            
+
             Ok(())
         }
-        
+
         #[test]
         fn transition_returns_2_items() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("2", "1")?
-                .build()?;
+            let m = MachineBuilder::new().try_allow("2", "1")?.build()?;
 
             assert_eq!(m.state_count(), 2);
 
             Ok(())
         }
-        
+
         #[test]
         fn try_state_returns_1_item() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_state("1")?
-                .build()?;
+            let m = MachineBuilder::new().try_state("1")?.build()?;
 
             assert_eq!(m.state_count(), 1);
 

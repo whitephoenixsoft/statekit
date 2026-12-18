@@ -1,4 +1,4 @@
-use crate::{Machine, MachineInner, StateName, StateError, StateRegistry, Transitions};
+use crate::{Machine, MachineInner, StateError, StateName, StateRegistry, Transitions};
 
 /// A builder for constructing a [`Machine`].
 ///
@@ -87,10 +87,7 @@ impl MachineBuilder {
     ///
     /// # Ok::<(), StateError>(())
     /// ```
-    pub fn try_state(
-        mut self,
-        state: impl AsRef<str>,
-    ) -> Result<Self, StateError> {
+    pub fn try_state(mut self, state: impl AsRef<str>) -> Result<Self, StateError> {
         let state = StateName::try_from(state.as_ref())?;
 
         _ = self.states.get_or_insert(state);
@@ -151,9 +148,8 @@ impl MachineBuilder {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     impl MachineBuilder {
-        
         ///Function to assist with testing machine inner
         pub(crate) fn build_inner(self) -> Result<MachineInner, StateError> {
             Ok(MachineInner::new(self.states, self.transitions))
@@ -451,10 +447,10 @@ mod tests {
             ));
         }
     }
-    
+
     mod try_state {
         use super::*;
-        
+
         #[test]
         fn try_state_adds_state_count() -> Result<(), StateError> {
             let builder = MachineBuilder::new();
@@ -464,7 +460,7 @@ mod tests {
 
             Ok(())
         }
-        
+
         #[test]
         fn try_state_no_transitions() -> Result<(), StateError> {
             let builder = MachineBuilder::new();
@@ -474,36 +470,34 @@ mod tests {
 
             Ok(())
         }
-        
+
         #[test]
         fn try_state_duplicate_state_not_counted() -> Result<(), StateError> {
             let builder = MachineBuilder::new();
-            let builder = builder.try_state("1")?
-            .try_state("1")?;
+            let builder = builder.try_state("1")?.try_state("1")?;
 
             assert_eq!(builder.state_count(), 1);
 
             Ok(())
         }
-        
+
         #[test]
         fn try_state_is_case_sensitive() -> Result<(), StateError> {
             let builder = MachineBuilder::new();
-            let builder = builder.try_state("a")?
-            .try_state("A")?;
+            let builder = builder.try_state("a")?.try_state("A")?;
 
             assert_eq!(builder.state_count(), 2);
 
             Ok(())
         }
-        
+
         #[test]
         fn try_state_error_for_empty_state() {
             let result = MachineBuilder::new().try_state("");
 
             assert!(matches!(result, Err(StateError::EmptyState)));
         }
-        
+
         #[test]
         fn try_state_errors_for_ambiguous_state() {
             let result = MachineBuilder::new().try_state("running ");

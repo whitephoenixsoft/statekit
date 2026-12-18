@@ -18,11 +18,12 @@ impl MachineInstance {
         if let Some(id) = machine.id_of_name(initial) {
             return Ok(Self {
                 machine,
-                current: id
+                current: id,
             });
-        } 
-        else {
-            return Err(StateError::UnknownInitialState { state: initial.to_owned() });
+        } else {
+            return Err(StateError::UnknownInitialState {
+                state: initial.to_owned(),
+            });
         }
     }
 
@@ -106,11 +107,11 @@ impl MachineInstance {
     /// ```
     pub fn transition_to(&mut self, target: &str) -> Result<(), StateError> {
         self.machine.validate_transition(self.state(), target)?;
-        
+
         if let Some(id) = self.machine.id_of_name(target) {
             self.current = id;
-        } 
-        
+        }
+
         Ok(())
     }
 

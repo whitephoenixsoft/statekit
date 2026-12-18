@@ -1,7 +1,7 @@
 use crate::{StateError, StateName, StateRegistry, Transition, Transitions};
 
 /// The internally shared immutable state-machine definition.
-#[derive(Debug,  Eq)]
+#[derive(Debug, Eq)]
 pub(crate) struct MachineInner {
     states: StateRegistry,
     transitions: Transitions,
@@ -9,18 +9,18 @@ pub(crate) struct MachineInner {
 
 impl MachineInner {
     /// Constructs a machine from validated transitions.
-    pub(crate) fn new(
-        states: StateRegistry,
-        transitions: Transitions,
-    ) -> Self {
-        Self { states, transitions }
+    pub(crate) fn new(states: StateRegistry, transitions: Transitions) -> Self {
+        Self {
+            states,
+            transitions,
+        }
     }
-    
+
     /// Returns the state from the id
     pub(crate) fn state_of(&self, id: usize) -> Option<&StateName> {
         self.states.state_of(id)
     }
-    
+
     /// Returns the id from the string literal representation
     pub(crate) fn id_of_name(&self, name: &str) -> Option<usize> {
         self.states.id_of_name(name)
@@ -35,7 +35,7 @@ impl MachineInner {
         let Some(target) = self.states.id_of_name(to) else {
             return false;
         };
-        
+
         self.transitions.contains(source, target)
     }
 
@@ -67,10 +67,7 @@ impl MachineInner {
     }
 
     /// Returns an iterator over states directly reachable from `from`.
-    pub(crate) fn targets_from(
-        &self,
-        from: &str,
-    ) -> impl Iterator<Item = &str> {
+    pub(crate) fn targets_from(&self, from: &str) -> impl Iterator<Item = &str> {
         self.states
             .id_of_name(from)
             .into_iter()
@@ -80,37 +77,31 @@ impl MachineInner {
 
     /// Returns an iterator over all source states.
     pub(crate) fn sources(&self) -> impl Iterator<Item = &str> {
-        self.transitions.sources()
+        self.transitions
+            .sources()
             .map(|&id| self.safe_resolve_id(id))
     }
 
     /// Returns an iterator over all unique source and target states.
     pub(crate) fn states(&self) -> impl Iterator<Item = &str> {
-        self.states.states()
-            .map(|state_name| state_name.as_str())
+        self.states.states().map(|state_name| state_name.as_str())
     }
 
     /// Returns an iterator over all the transitions in the state machine.
-    pub(crate) fn transitions(
-        &self,
-    ) -> impl Iterator<Item = Transition<'_>> {
-        self.transitions.iter()
-            .map(|&(sid, tid)| {
-                Transition::new(
-                    self.states.state_of(sid).unwrap(),
-                    self.states.state_of(tid).unwrap(),
-                )
-            })
+    pub(crate) fn transitions(&self) -> impl Iterator<Item = Transition<'_>> {
+        self.transitions.iter().map(|&(sid, tid)| {
+            Transition::new(
+                self.states.state_of(sid).unwrap(),
+                self.states.state_of(tid).unwrap(),
+            )
+        })
     }
 
     ///A state is terminal when it is part of the machine and it has no outgoing transitions.
     pub(crate) fn is_terminal(&self, state: &str) -> bool {
-        self.states.id_of_name(state)
-            .is_some_and(|id| {
-            self.transitions.targets_from(id)
-                .next()
-                .is_none()
-        })
+        self.states
+            .id_of_name(state)
+            .is_some_and(|id| self.transitions.targets_from(id).next().is_none())
     }
 
     /// Returns whether the machine empty or not.
@@ -120,10 +111,9 @@ impl MachineInner {
 
     /// Returns whether a state is not part of a transition
     pub(crate) fn is_isolated(&self, state: &str) -> bool {
-        self.states.id_of_name(state)
-            .is_some_and(|id| {
-            !self.transitions.iter().any(|&(s, t)| s == id || t == id)
-        })
+        self.states
+            .id_of_name(state)
+            .is_some_and(|id| !self.transitions.iter().any(|&(s, t)| s == id || t == id))
     }
 
     /// Convience wrapper function to get the state, unwrap, and convert it to &str
@@ -135,16 +125,21 @@ impl MachineInner {
 impl PartialEq for MachineInner {
     fn eq(&self, other: &Self) -> bool {
         fn get_transitions(m: &MachineInner) -> Vec<(&StateName, &StateName)> {
-            let mut n: Vec<_> = m.transitions.iter().map(|&(s1, t1)| 
-                (m.states.state_of(s1).unwrap(), m.states.state_of(t1).unwrap()))
-            .collect();
+            let mut n: Vec<_> = m
+                .transitions
+                .iter()
+                .map(|&(s1, t1)| {
+                    (
+                        m.states.state_of(s1).unwrap(),
+                        m.states.state_of(t1).unwrap(),
+                    )
+                })
+                .collect();
             n.sort_unstable();
             n
         }
-        
-        self.states == other.states &&
-            get_transitions(&self) == get_transitions(&other)
-            
+
+        self.states == other.states && get_transitions(&self) == get_transitions(&other)
     }
 }
 
@@ -170,9 +165,7 @@ mod tests {
 
         #[test]
         fn validate_transition_accepts_self_transition() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "1")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "1")?.build_inner()?;
 
             assert!(m.validate_transition("1", "1").is_ok());
 
@@ -226,9 +219,7 @@ mod tests {
 
         #[test]
         fn transition_count_counts_self_transitions() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "1")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "1")?.build_inner()?;
 
             assert_eq!(m.transition_count(), 1);
 
@@ -236,10 +227,10 @@ mod tests {
         }
 
         #[test]
-        fn transition_count_empty_returns_zero()  -> Result<(), StateError> {
+        fn transition_count_empty_returns_zero() -> Result<(), StateError> {
             let m = MachineBuilder::new().build_inner()?;
             assert_eq!(m.transition_count(), 0);
-            
+
             Ok(())
         }
     }
@@ -436,7 +427,7 @@ mod tests {
             let m = MachineBuilder::new().build_inner()?;
             let targets: Vec<_> = m.targets_from("start").collect();
             assert!(targets.is_empty());
-            
+
             Ok(())
         }
     }
@@ -487,11 +478,11 @@ mod tests {
         }
 
         #[test]
-        fn sources_empty_returns_zero()  -> Result<(), StateError> {
+        fn sources_empty_returns_zero() -> Result<(), StateError> {
             let m = MachineBuilder::new().build_inner()?;
             let sources: Vec<_> = m.sources().collect();
             assert!(sources.is_empty());
-            
+
             Ok(())
         }
     }
@@ -501,9 +492,7 @@ mod tests {
 
         #[test]
         fn states_one_transition_returns_2_values() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
             let mut states: Vec<_> = m.states().collect();
             states.sort();
@@ -515,9 +504,7 @@ mod tests {
 
         #[test]
         fn states_self_transition_returns_1_values() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "1")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "1")?.build_inner()?;
 
             let states: Vec<_> = m.states().collect();
 
@@ -562,7 +549,7 @@ mod tests {
             let m = MachineBuilder::new().build_inner()?;
             let states: Vec<_> = m.states().collect();
             assert!(states.is_empty());
-            
+
             Ok(())
         }
     }
@@ -572,9 +559,7 @@ mod tests {
 
         #[test]
         fn one_transition_returns_matching_fields() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
             let transitions2: Vec<_> = m.transitions().collect();
 
@@ -586,9 +571,7 @@ mod tests {
 
         #[test]
         fn one_transition_returns_one_item() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
             let transitions2: Vec<_> = m.transitions().collect();
 
@@ -618,7 +601,7 @@ mod tests {
             let m = MachineBuilder::new().build_inner()?;
             let t: Vec<_> = m.transitions().collect();
             assert!(t.is_empty());
-            
+
             Ok(())
         }
     }
@@ -628,9 +611,7 @@ mod tests {
 
         #[test]
         fn one_transition_target_returns_true() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
             assert!(m.is_terminal("2"));
 
@@ -639,9 +620,7 @@ mod tests {
 
         #[test]
         fn one_transition_source_returns_false() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
             assert!(!m.is_terminal("1"));
 
@@ -650,9 +629,7 @@ mod tests {
 
         #[test]
         fn unknown_state_returns_false() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
             assert!(!m.is_terminal("unknown"));
 
@@ -661,9 +638,7 @@ mod tests {
 
         #[test]
         fn self_transition_returns_false() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "1")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "1")?.build_inner()?;
 
             assert!(!m.is_terminal("1"));
 
@@ -693,12 +668,10 @@ mod tests {
 
             Ok(())
         }
-        
+
         #[test]
         fn single_state_returns_true() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_state("1")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_state("1")?.build_inner()?;
 
             assert!(m.is_terminal("1"));
 
@@ -711,13 +684,9 @@ mod tests {
 
         #[test]
         fn similar_machines_are_equal() -> Result<(), StateError> {
-            let machine1 = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let machine1 = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
-            let machine2 = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let machine2 = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
             assert_eq!(machine1, machine2);
 
@@ -726,9 +695,7 @@ mod tests {
 
         #[test]
         fn machines_with_different_sizes_are_not_equal() -> Result<(), StateError> {
-            let machine1 = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let machine1 = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
             let machine2 = MachineBuilder::new()
                 .try_allow("1", "2")?
@@ -759,13 +726,9 @@ mod tests {
 
         #[test]
         fn different_machines_are_not_equal() -> Result<(), StateError> {
-            let machine1 = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let machine1 = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
-            let machine2 = MachineBuilder::new()
-                .try_allow("2", "1")?
-                .build_inner()?;
+            let machine2 = MachineBuilder::new().try_allow("2", "1")?.build_inner()?;
 
             assert_ne!(machine1, machine2);
 
@@ -777,7 +740,7 @@ mod tests {
             let m1 = MachineBuilder::new().build_inner()?;
             let m2 = MachineBuilder::new().build_inner()?;
             assert_eq!(m1, m2);
-            
+
             Ok(())
         }
     }
@@ -790,32 +753,28 @@ mod tests {
             let m = MachineBuilder::new().build_inner()?;
 
             assert!(m.is_empty());
-            
+
             Ok(())
         }
 
         #[test]
         fn is_empty_transitions() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("2", "1")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("2", "1")?.build_inner()?;
 
             assert!(!m.is_empty());
 
             Ok(())
         }
-        
+
         #[test]
         fn is_empty_state() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_state("2")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_state("2")?.build_inner()?;
 
             assert!(!m.is_empty());
 
             Ok(())
         }
-        
+
         #[test]
         fn is_empty_transitions_and_state() -> Result<(), StateError> {
             let m = MachineBuilder::new()
@@ -828,22 +787,32 @@ mod tests {
             Ok(())
         }
     }
-    
+
     mod state_count {
         use super::*;
-        
+
         #[test]
         fn no_items_returns_0_items() -> Result<(), StateError> {
             let m = MachineBuilder::new().build_inner()?;
 
             assert_eq!(m.state_count(), 0);
-            
+
             Ok(())
         }
-        
+
         #[test]
         fn transition_returns_2_items() -> Result<(), StateError> {
+            let m = MachineBuilder::new().try_allow("2", "1")?.build_inner()?;
+
+            assert_eq!(m.state_count(), 2);
+
+            Ok(())
+        }
+
+        #[test]
+        fn overlapping_transition_and_state_returns_2_item() -> Result<(), StateError> {
             let m = MachineBuilder::new()
+                .try_state("1")?
                 .try_allow("2", "1")?
                 .build_inner()?;
 
@@ -851,78 +820,56 @@ mod tests {
 
             Ok(())
         }
-        
-        #[test]
-        fn overlapping_transition_and_state_returns_2_item() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-            .try_state("1")?
-            .try_allow("2", "1")?
-            .build_inner()?;
 
-            assert_eq!(m.state_count(), 2);
-
-            Ok(())
-        }
-        
         #[test]
         fn try_state_returns_1_item() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_state("1")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_state("1")?.build_inner()?;
 
             assert_eq!(m.state_count(), 1);
 
             Ok(())
         }
     }
-    
+
     mod is_isolated {
         use super::*;
-        
+
         #[test]
         fn single_state_returns_true() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_state("1")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_state("1")?.build_inner()?;
 
             assert!(m.is_isolated("1"));
 
             Ok(())
         }
-        
+
         #[test]
         fn outgoing_source_returns_false() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
             assert!(!m.is_isolated("1"));
 
             Ok(())
         }
-        
+
         #[test]
         fn incoming_target_returns_false() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("1", "2")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
             assert!(!m.is_isolated("2"));
 
             Ok(())
         }
-        
+
         #[test]
         fn self_transition_returns_false() -> Result<(), StateError> {
-            let m = MachineBuilder::new()
-                .try_allow("2", "2")?
-                .build_inner()?;
+            let m = MachineBuilder::new().try_allow("2", "2")?.build_inner()?;
 
             assert!(!m.is_isolated("2"));
 
             Ok(())
         }
-        
+
         #[test]
         fn transition_state_mixed_returns_false() -> Result<(), StateError> {
             let m = MachineBuilder::new()
@@ -934,7 +881,7 @@ mod tests {
 
             Ok(())
         }
-        
+
         #[test]
         fn incoming_and_outgoing_returns_false() -> Result<(), StateError> {
             let m = MachineBuilder::new()
@@ -946,7 +893,7 @@ mod tests {
 
             Ok(())
         }
-        
+
         #[test]
         fn unknown_state_returns_false() -> Result<(), StateError> {
             let m = MachineBuilder::new()

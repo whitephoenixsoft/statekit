@@ -12,10 +12,7 @@ pub struct Transition<'a> {
 
 impl<'a> Transition<'a> {
     /// Creates a validated transition from `source` to `target`.
-    pub(crate) fn new(
-        source: &'a StateName,
-        target: &'a StateName,
-    ) -> Self {
+    pub(crate) fn new(source: &'a StateName, target: &'a StateName) -> Self {
         Self { source, target }
     }
 
@@ -69,11 +66,8 @@ mod tests {
     fn source_returns_correct_value() -> Result<(), StateError> {
         let state1 = StateName::try_from("1")?;
         let state2 = StateName::try_from("2")?;
-        
-        let transition = Transition::new(
-            &state1, 
-            &state2
-        );
+
+        let transition = Transition::new(&state1, &state2);
 
         assert_eq!(transition.source(), "1");
 
@@ -84,11 +78,8 @@ mod tests {
     fn target_returns_correct_value() -> Result<(), StateError> {
         let state1 = StateName::try_from("1")?;
         let state2 = StateName::try_from("2")?;
-        
-        let transition = Transition::new(
-            &state1, 
-            &state2
-        );
+
+        let transition = Transition::new(&state1, &state2);
 
         assert_eq!(transition.target(), "2");
 
@@ -99,16 +90,10 @@ mod tests {
     fn similar_transitions_are_equal() -> Result<(), StateError> {
         let state1 = StateName::try_from("1")?;
         let state2 = StateName::try_from("2")?;
-        
-        let transition1 = Transition::new(
-            &state1, 
-            &state2
-        );
-        
-        let transition2 = Transition::new(
-            &state1, 
-            &state2
-        );
+
+        let transition1 = Transition::new(&state1, &state2);
+
+        let transition2 = Transition::new(&state1, &state2);
 
         assert_eq!(transition1, transition2);
 
@@ -120,15 +105,9 @@ mod tests {
         let state1 = StateName::try_from("1")?;
         let state2 = StateName::try_from("2")?;
         let state3 = StateName::try_from("3")?;
-        let transition1 = Transition::new(
-            &state1, 
-            &state2
-        );
-        
-        let transition2 = Transition::new(
-            &state2, 
-            &state3
-        );
+        let transition1 = Transition::new(&state1, &state2);
+
+        let transition2 = Transition::new(&state2, &state3);
 
         assert_ne!(transition1, transition2);
 
