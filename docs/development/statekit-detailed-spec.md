@@ -70,14 +70,15 @@ See [Foundation Specification - Machine](../statekit-specification.md#Machine) f
 - Preserves: FS-020 to FS-022 - Machine Identity and Equality
 ### Guarantees
 - DS-004: The public interface does not provide mutable access to the machine definition. Preserves: FS-012
-- DS-005: Transition validation succeeds if and only if the specified directed transition belongs to the machine definition. Refines: FS-013
 - DS-006: State membership queries confirm membership if and only if the specified logical state belongs to the machine definition. Realizes: FS-014
-- DS-006: Successful transition validation requires both endpoints to belong to the machine definition. Preserves: FS-003
+- DS-021: Successful transition validation requires both endpoints to belong to the machine definition. Preserves: FS-003
 - DS-007: State enumeration and counting operate on distinct logical states, regardless of how many times each state was registered. Realizes: FS-002
 - DS-008: Transition enumeration and counting operate on distinct logical transitions, regardless of how many times each transition was registered. Realizes: FS-005
+- Exposes the transition validation guarantee  defined by DS-005.
 ### Relationships
 - Delegates structural machine queries
   to `MachineInner`.
+- Constructs `MachineInstance` using `MachineInner`.
 ### Representation
 - DS-009: Shared handle to `MachineInner`.
 
@@ -126,31 +127,44 @@ Maintain the immutable machine definition and
 provide representation-independent structural
 operations.
 ### Responsibilities
-- Coordinate state identity resolution and
-  structural transition queries.
-- Provide resolved projections of states and
-  transitions.
-- Provide authoritative structural query behavior
-  for `Machine` and `MachineInstance`.
+- DS-022: Coordinate state identity resolution and structural transition queries.
+- DS-023: Provide resolved projections of states and transitions.
+- DS-024: Provide authoritative structural query behavior for `Machine` and `MachineInstance`.
 ### Invariants
-- Every transition endpoint references a registered state identity. Preserves: FS-003
-- The logical machine definition remains unchanged after construction. Preserves: FS-012
+- DS-025: Every transition endpoint references a registered state identity. Preserves: FS-003
+- DS-026: The logical machine definition remains unchanged after construction. Preserves: FS-012
 ### Guarantees
-- resolution of state and ID will optionally return a value.
-- state identity validation occurs before structural validation 
+- DS-005: Transition validation succeeds if and only if the specified directed transition belongs to the machine definition.  Refines: FS-013
+- DS-027: State projections preserve the logical identity  of the registered states they represent.
+- DS-028: Transition projections preserve the source and target identities of the directed relationships they represent.
 ### Relationships
 - `MachineBuilder` constructs `MachineInner`.
 ### Representation
-- `StateRegistry` for identity resolution.
-- `Transitions` for directed relationship storage and queries.
+- DS-029: `StateRegistry` for identity resolution.
+- DS-030: `Transitions` for directed relationship storage and queries.
 
 ---
 ## `MachineInstance`
 
+### Purpose
+Preserves traversal validity and queries based relative to saved source position.
+### Responsibilities 
+- Expose machine definition queries from a fixed source state.
+- Provide a way to traverse the machine definition.
+### Invariants 
+- The initial state must be an existing state in the machine definition.
+- A transition is valid if and only if that transition exists in the machine definition.
+- A transition is only posible from the state saved in the machine instance.
+### Guarantees
+- The machine instance position is an existing state in the machine definition.
+### Relationships
+- `Machine` constructs `MachineInstance`.
+- Constructs `Machine` using `MachineInner`.
+- Delegates machine queries to `MachineInner` with the source being the current state.
 
 
 ---
-## State Registry
+## `StateRegistry`
 ### Purpose
 Maintain the identities of states belonging to a machine definition.
 ### Responsibilities
@@ -216,4 +230,4 @@ String
 - target: Reference of StateName 
 
 ---
-Last ID: DS-020
+Last ID: DS-030
