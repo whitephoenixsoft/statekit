@@ -105,11 +105,12 @@ impl MachineInner {
 
     ///A state is terminal when it is part of the machine and it has no outgoing transitions.
     pub(crate) fn is_terminal(&self, state: &str) -> bool {
-        if let Some(id) = self.states.id_of_name(state) {
-            return self.transitions.targets_from(id).next().is_none();
-        }
-        
-        false
+        self.states.id_of_name(state)
+            .is_some_and(|id| {
+            self.transitions.targets_from(id)
+                .next()
+                .is_none()
+        })
     }
 
     /// Returns whether the machine empty or not.
@@ -119,11 +120,10 @@ impl MachineInner {
 
     /// Returns whether a state is not part of a transition
     pub(crate) fn is_isolated(&self, state: &str) -> bool {
-        if let Some(id) = self.states.id_of_name(state) {
-            return !self.transitions.iter().any(|&(s, t)| s == id || t == id)
-        }
-        
-        false
+        self.states.id_of_name(state)
+            .is_some_and(|id| {
+            !self.transitions.iter().any(|&(s, t)| s == id || t == id)
+        })
     }
 
     /// Convience wrapper function to get the state, unwrap, and convert it to &str
