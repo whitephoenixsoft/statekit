@@ -136,7 +136,7 @@ Items to address:
 Consider: 
 - adding `try_state` to add an independent list of states (done)
 - adding `is_isolated` for orphaned single states to machine and machine instance (done)
-- adding `is_empty` to the builder and machine (done)
+- adding `is_empty` to the builder and machine 
 - adding `state_count` to machine (done)
 
 Todo:
@@ -191,7 +191,15 @@ Items to address:
 - `is_source` classifies states mathematically if they are a source, regardless of a transition.
 - `sources` and `sources_to` is strictly based on states in a transition.
 
-### Phase 11 - Multiple Representations (v0.7)
+### Phase 11 - Reference Model
+**Goal:** Establish an executable semantic baseline
+
+Consider:
+- creating a simple self contained model that accurately imitates statekit invariants.
+- add property tests for the reference model
+- replace the statekit property test model with the reference model.
+
+### Phase 12 - Multiple Representations (v0.7)
 
 **Goal:** Update the public runtime model to support different state identities
 
@@ -206,7 +214,7 @@ Runtime state identity / lowering
 - reference MachineInner and make it generic 
 - potentially change Machine to call MachineInner\<S\> with StateName as the type
 
-## Phase 12 - Multiple Representation Tests and Benchmarks (v0.7.1)
+## Phase 13 - Multiple Representation Tests and Benchmarks (v0.7.1)
 
 **Goal:** Update property tests and benchmarks
 
@@ -216,7 +224,7 @@ Consider:
 - adding new performance benchmarks
 - updating benchmark documents
 
-### Phase 13 - Optimization (v0.8)
+### Phase 14 - Optimization (v0.8)
 
 **Goal:** Runtime-oriented internal representation
 Evidence-driven indexing and memory tradeoffs
@@ -235,7 +243,7 @@ Runtime indexing / representation optimization. Examples include:
 - memory benchmarking
 - construction/runtime/memory tradeoff analysis
 
-### Phase 14 - API Freeze (v0.9)
+### Phase 15 - API Freeze (v0.9)
 
 No new features.
 
@@ -247,7 +255,7 @@ Answer questions:
 - Is this the API I'd be happy maintaining for five years?
 
 
-### Phase 15 - Production polish (v1.0)
+### Phase 16 - Production polish (v1.0)
 
 Only when the API seems acceptable.
 
