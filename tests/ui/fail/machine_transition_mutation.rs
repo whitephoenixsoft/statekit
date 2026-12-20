@@ -7,7 +7,10 @@ fn main() -> Result<(), StateError> {
 
     let transition = machine.transitions().next().unwrap();
     
-    let mutable_transition: &mut Transition = transition;
+    let mut mutable_transition: Transition = transition;
+    
+    *mutable_transition.source = "fail";
+    *mutable_transition.target = "fail";
 
     Ok(())
 }

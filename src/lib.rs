@@ -66,6 +66,7 @@ mod machine;
 mod transition;
 
 mod inner;
+mod registry;
 mod state_name;
 mod transitions;
 
@@ -76,5 +77,6 @@ pub use machine::Machine;
 pub use transition::Transition;
 
 pub(crate) use inner::MachineInner;
+pub(crate) use registry::StateRegistry;
 pub(crate) use state_name::StateName;
 pub(crate) use transitions::Transitions;

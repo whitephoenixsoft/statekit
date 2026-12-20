@@ -1,4 +1,4 @@
-use crate::{MachineBuilder, MachineInner, MachineInstance, StateError, Transition, Transitions};
+use crate::{MachineBuilder, MachineInner, MachineInstance, StateError, Transition};
 use std::sync::Arc;
 
 /// An immutable state-machine definition.
@@ -11,17 +11,15 @@ pub struct Machine {
 }
 
 impl Machine {
-    /// Constructs a machine from validated transitions.
-    pub(crate) fn new(transitions: Transitions) -> Self {
-        let inner = MachineInner::new(transitions);
-
+    /// Constructs a machine from a new MachineInner.
+    pub(crate) fn new(inner: MachineInner) -> Self {
         Self {
             inner: Arc::new(inner),
         }
     }
 
-    /// Constructs a machine handle from existing MachineInner.
-    pub(crate) fn from_inner(inner: Arc<MachineInner>) -> Self {
+    /// Constructs a machine handle from an already shared MachineInner.
+    pub(crate) fn from_shared(inner: Arc<MachineInner>) -> Self {
         Self { inner }
     }
 
@@ -65,7 +63,7 @@ impl Machine {
     /// # Ok::<(), StateError>(())
     /// ```
     pub fn instance(&self, initial: &str) -> Result<MachineInstance, StateError> {
-        MachineInstance::try_new(Arc::clone(&self.inner), initial.to_owned())
+        MachineInstance::try_new(Arc::clone(&self.inner), initial)
     }
 
     /// Returns whether the transition from `from` to `to` is allowed.
@@ -144,7 +142,27 @@ impl Machine {
         self.inner.transition_count()
     }
 
-    /// Returns whether `state` appears as either endpoint of a transition.
+    /// Returns the number of unique states used by the machine definition.
+    ///
+    /// # Examples
+    /// ```
+    /// use statekit::{Machine, StateError};
+    ///
+    /// let machine = Machine::builder()
+    ///     .try_allow("a", "b")?
+    ///     .try_allow("a", "c")?
+    ///     .try_allow("b", "c")?
+    ///     .build()?;
+    ///
+    /// assert_eq!(machine.state_count(), 3);
+    /// # Ok::<(), StateError>(())
+    /// ```
+    pub fn state_count(&self) -> usize {
+        self.inner.state_count()
+    }
+
+    /// Returns whether the given state belongs
+    /// to the machine definition.
     ///
     /// # Examples
     /// ```
@@ -232,7 +250,7 @@ impl Machine {
         self.inner.sources()
     }
 
-    /// Returns an iterator over all unique source and target states.
+    /// Returns an iterator over all unique states.
     ///
     /// The iteration order is unspecified.
     ///
@@ -278,7 +296,7 @@ impl Machine {
     /// assert_eq!(edges, vec![("a", "b"), ("b", "c")]);
     /// # Ok::<(), StateError>(())
     /// ```
-    pub fn transitions(&self) -> impl Iterator<Item = &Transition> {
+    pub fn transitions(&self) -> impl Iterator<Item = Transition<'_>> {
         self.inner.transitions()
     }
 
@@ -302,6 +320,47 @@ impl Machine {
     /// ```
     pub fn is_terminal(&self, state: &str) -> bool {
         self.inner.is_terminal(state)
+    }
+
+    /// Returns whether there are no states and transitions.
+    ///
+    /// # Examples
+    /// ```
+    /// use statekit::{Machine, StateError};
+    ///
+    /// let machine = Machine::builder()
+    ///     .try_allow("a", "b")?
+    ///     .build()?;
+    ///
+    /// assert!(!machine.is_empty());
+    /// # Ok::<(), StateError>(())
+    /// ```
+    pub fn is_empty(&self) -> bool {
+        self.inner.is_empty()
+    }
+
+    /// Returns whether `state` is not part of a transition.
+    ///
+    /// Unknown states are not considered isolated because they are not
+    /// part of the machine definition.
+    ///
+    /// # Examples
+    /// ```
+    /// use statekit::{Machine, StateError};
+    ///
+    /// let machine = Machine::builder()
+    ///     .try_allow("a", "b")?
+    ///     .try_state("c")?
+    ///     .build()?;
+    ///
+    /// assert!(!machine.is_isolated("a"));
+    /// assert!(!machine.is_isolated("b"));
+    /// assert!(!machine.is_isolated("unknown"));
+    /// assert!(machine.is_isolated("c"));
+    /// # Ok::<(), StateError>(())
+    /// ```
+    pub fn is_isolated(&self, state: &str) -> bool {
+        self.inner.is_isolated(state)
     }
 }
 
@@ -672,6 +731,16 @@ mod tests {
 
             Ok(())
         }
+
+        #[test]
+        fn isolated_state_is_terminal() -> Result<(), StateError> {
+            let machine = Machine::builder().try_state("1")?.build()?;
+
+            assert!(machine.is_isolated("1"));
+            assert!(machine.is_terminal("1"));
+
+            Ok(())
+        }
     }
 
     mod equality {
@@ -693,6 +762,103 @@ mod tests {
             let machine2 = Machine::builder().try_allow("1", "3")?.build()?;
 
             assert_ne!(machine1, machine2);
+
+            Ok(())
+        }
+
+        #[test]
+        fn with_additional_state_are_not_equal() -> Result<(), StateError> {
+            let machine1 = Machine::builder().try_allow("1", "2")?.build()?;
+            let machine2 = Machine::builder()
+                .try_allow("1", "2")?
+                .try_state("4")?
+                .build()?;
+
+            assert_ne!(machine1, machine2);
+
+            Ok(())
+        }
+    }
+
+    mod is_empty {
+        use super::*;
+
+        #[test]
+        fn is_empty_no_transitions() -> Result<(), StateError> {
+            let machine = Machine::builder().build()?;
+
+            assert!(machine.is_empty());
+
+            Ok(())
+        }
+
+        #[test]
+        fn is_empty_transitions() -> Result<(), StateError> {
+            let machine = Machine::builder().try_allow("1", "2")?.build()?;
+
+            assert!(!machine.is_empty());
+
+            Ok(())
+        }
+
+        #[test]
+        fn is_empty_states() -> Result<(), StateError> {
+            let machine = Machine::builder().try_state("1")?.build()?;
+
+            assert!(!machine.is_empty());
+
+            Ok(())
+        }
+    }
+
+    mod is_isolated {
+        use super::*;
+
+        #[test]
+        fn single_state_returns_true() -> Result<(), StateError> {
+            let m = MachineBuilder::new().try_state("1")?.build()?;
+
+            assert!(m.is_isolated("1"));
+
+            Ok(())
+        }
+
+        #[test]
+        fn transition_source_returns_false() -> Result<(), StateError> {
+            let m = MachineBuilder::new().try_allow("1", "2")?.build()?;
+
+            assert!(!m.is_isolated("1"));
+
+            Ok(())
+        }
+    }
+
+    mod state_count {
+        use super::*;
+
+        #[test]
+        fn no_items_returns_0_items() -> Result<(), StateError> {
+            let m = MachineBuilder::new().build()?;
+
+            assert_eq!(m.state_count(), 0);
+
+            Ok(())
+        }
+
+        #[test]
+        fn transition_returns_2_items() -> Result<(), StateError> {
+            let m = MachineBuilder::new().try_allow("2", "1")?.build()?;
+
+            assert_eq!(m.state_count(), 2);
+
+            Ok(())
+        }
+
+        #[test]
+        fn try_state_returns_1_item() -> Result<(), StateError> {
+            let m = MachineBuilder::new().try_state("1")?.build()?;
+
+            assert_eq!(m.state_count(), 1);
 
             Ok(())
         }
