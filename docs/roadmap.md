@@ -143,11 +143,11 @@ Todo:
 - add design document (done)
 - update specification (done)
 - adding additional api tests (done)
-- update outline documents
+- update outline documents (done)
 - update README with new examples 
 - add doc tests (done)
 - update GitHub description 
-- move broken document example tests to compile-test fail doc folder 
+- move broken document example tests to compile-test fail doc folder
 
 Items to address:
 - States may exist independently of transitions (done)
