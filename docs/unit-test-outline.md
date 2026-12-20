@@ -23,20 +23,24 @@ Test paths and names below describe the current suite. Internal unit tests live 
 
 ## Coverage Summary
 
-| Invariant                              | Focused-test evidence                                                                        | Status |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- | ------ |
-| INV-001 Machine Immutability           | External field access and mutable transition access fail to compile                          | Direct |
-| INV-004 Logical Transition Uniqueness  | Duplicate transitions are stored once                                                        | Direct |
-| INV-005 Case-Sensitive State Identity  | Case-distinct names remain distinct                                                          | Direct |
-| INV-006 Runtime Configuration          | Runtime-owned transitions retained after source data is dropped                              | Direct |
-| INV-007 Earliest Valid Error Detection | Invalid names fail during addition; unknown initial state fails during instance construction | Direct |
-| INV-008 Standard Error Integration     | Error variants, Display messages, and std::error::Error implementation verified              | Direct |
-| INV-009 Shared Immutable Machine       | Instances share the definition, including across threads                                     | Direct |
-| INV-010 Valid Traversal                | Allowed traversal succeeds and disallowed traversal fails                                    | Direct |
-| INV-011 Safe Traversal Failure         | Failed traversal preserves current state                                                     | Direct |
-| INV-012 Independent Instances          | One instance's traversal does not alter another                                              | Direct |
-| INV-013 Machine Equality               | Equality follows logical definition, not transition order or allocation                      | Direct |
-| INV-014 Instance Equality              | Equality follows machine definition and current state                                        | Direct |
+| Invariant                                     | Focused-test evidence                                                                            | Status  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------- |
+| INV-001 Machine Immutability                  | External field access and transition mutation fail to compile                                    | Direct  |
+| INV-004 Logical Transition Uniqueness         | Duplicate transitions are stored once                                                            | Direct  |
+| INV-005 Case-Sensitive State Identity         | Case-distinct names remain distinct                                                              | Direct  |
+| INV-006 Runtime Configuration                 | Runtime-owned transitions retained after source data is dropped                                  | Direct  |
+| INV-007 Earliest Valid Error Detection        | Invalid names fail during registration; unknown initial state fails during instance construction | Direct  |
+| INV-008 Standard Error Integration            | Error variants, Display messages, and std::error::Error implementation verified                  | Direct  |
+| INV-009 Shared Immutable Machine              | Instances share the definition, including across threads                                         | Direct  |
+| INV-010 Valid Traversal                       | Allowed traversal succeeds, including self transitions, and disallowed traversal fails           | Direct  |
+| INV-011 Safe Traversal Failure                | Failed traversal preserves current state; other observable behavior remains implicit             | Partial |
+| INV-012 Independent Instances                 | One instance's traversal does not alter another                                                  | Direct  |
+| INV-013 Machine Equality                      | Equality follows logical states and transitions regardless of registration order                 | Direct  |
+| INV-014 Instance Equality                     | Same-machine equality and unequal states or definitions verified                                 | Partial |
+| INV-015 States Are Independent of Transitions | States can be registered independently; transition endpoints become member states                | Direct  |
+| INV-016 Isolated State Semantics              | Isolated states have no incoming or outgoing transitions                                         | Direct  |
+| INV-017 Logical State Uniqueness              | Repeated state registration preserves identity and count                                         | Direct  |
+| INV-018 Terminality Is Transition Independent | Member states without outgoing transitions are terminal, including isolated states               | Direct  |
 
 ## INV-001 — Machine Immutability
 
@@ -80,6 +84,8 @@ Focused evidence:
 - `src/builder.rs::try_allow_case_sensitive_to_has_three_states`
 - `src/builder.rs::try_allow_case_sensitive_to_has_two_transitions`
 - `src/state_name.rs::different_state_names_are_not_equal`
+- `src/builder.rs::try_state::try_state_is_case_sensitive`
+- `src/registry.rs::get_or_insert::state_registration_is_case_sensitive`
 
 Evidence: names that differ only by case remain distinct states and produce distinct transitions.
 
@@ -108,6 +114,8 @@ Focused evidence:
 - `src/instance.rs::construction::initial_unknown_state_fails_with_unknown_initial_state_error`
 - `tests/transition_tests.rs::rejects_ambiguous_state_names`
 - `tests/transition_tests.rs::rejects_whitespace_only_state_names`
+- `src/builder.rs::try_state::try_state_error_for_empty_state`
+- `src/builder.rs::try_state::try_state_errors_for_ambiguous_state`
 
 Evidence: invalid transition endpoints fail during `try_allow`; an unknown initial state fails when instance construction first makes it invalid.
 
@@ -157,18 +165,25 @@ Focused evidence:
 - `src/inner.rs::validate_transition::validate_transition_not_exists_returns_invalid_error`
 - `tests/transition_tests.rs::instance_walks_the_machine`
 - `tests/transition_tests.rs::rejects_transition_not_defined_by_the_workflow`
+- `src/instance.rs::transition_to::transition_to_self_transition`
+- `src/inner.rs::validate_transition::validate_transition_accepts_self_transition`
 
 Evidence: configured edges permit traversal, while missing or unreachable edges return an error based on the instance's current state.
 
 ## INV-011 — Safe Traversal Failure
 
-**Status:** Direct
+**Status:** Partial
 
 Focused evidence:
 
-- `src/instance.rs::transition_to_failure_does_not_change_the_state`
+- `src/instance.rs::transition_to::transition_to_failure_does_not_change_the_state`
+- `src/instance.rs::transition_to::transition_to_failure_when_unknown`
+- `src/instance.rs::transition_to::transition_to_failure_when_not_reachable`
+- `src/instance.rs::transition_to::transition_validation_uses_current_state_not_initial`
 
-Evidence: after a rejected transition, the instance reports the same current state it held before the attempt.
+Evidence: after a rejected transition, the instance retains its current state and reports the expected transition error.
+
+The focused tests do not explicitly verify that the exposed machine definition and available transitions remain unchanged after failure.
 
 ## INV-012 — Independent Instances
 
@@ -189,24 +204,124 @@ Focused evidence:
 
 - `src/machine.rs::equality::similar_machines_are_equal`
 - `src/machine.rs::equality::different_machines_are_not_equal`
+- `src/machine.rs::equality::with_additional_state_are_not_equal`
 - `src/inner.rs::partial_eq::similar_machines_are_equal`
+- `src/inner.rs::partial_eq::similar_machines_are_equal2`
 - `src/inner.rs::partial_eq::similar_machines_in_different_order_are_equal`
-- `src/inner.rs::partial_eq::differe nt_machines_are_not_equal`
+- `src/inner.rs::partial_eq::different_machines_are_not_equal`
+- `src/inner.rs::partial_eq::different_machines_are_not_equal2`
+- `src/inner.rs::partial_eq::machines_with_different_sizes_are_not_equal`
 - `src/inner.rs::partial_eq::empty_machines_are_equal`
-Evidence: equivalent definitions compare equal regardless of transition order; different definitions compare unequal.
+- `src/inner.rs::partial_eq::empty_vs_1_state_are_not_equal`
+- `src/inner.rs::partial_eq::states_differ_machines_are_not_equal`
+
+Evidence: machines compare equal when their logical states and directed transitions are equal, regardless of allocation or registration order.
+
+Differences in either states or transitions make machines unequal, including when the transitions are identical and isolated states differ.
 
 ## INV-014 — Instance Equality
+
+**Status:** Partial
+
+Focused evidence:
+
+- `src/instance.rs::partial_eq::instances_are_equal_when_machine_and_current_state_are_equal`
+- `src/instance.rs::partial_eq::instances_are_not_equal_when_machine_and_current_state_are_different`
+- `src/instance.rs::partial_eq::instances_are_not_equal_when_machine_definitions_differ`
+
+Evidence: instances sharing a machine compare equal when their current states match. Different current states or different machine definitions
+produce unequal instances.
+
+Equality between instances created from independently constructed but logically equal machines still needs focused evidence.
+
+## INV-015 — States Are Independent of Transitions
 
 **Status:** Direct
 
 Focused evidence:
 
-- `src/instance.rs::instances_are_equal_when_machine_and_current_state_are_equal`
-- `src/instance.rs::instances_are_not_equal_when_machine_and_current_state_are_different`
-- `src/instance.rs::instances_are_not_equal_when_machine_definitions_differ`
+- `src/builder.rs::try_state::try_state_adds_state_count`
+- `src/builder.rs::try_state::try_state_no_transitions`
+- `src/builder.rs::try_allow::try_allow_once_has_two_states`
+- `src/builder.rs::try_allow::try_allow_self_transition_has_one_state`
+- `src/inner.rs::contains_state::contains_state_finds_source_state`
+- `src/inner.rs::contains_state::contains_state_finds_target_only_state`
+- `src/inner.rs::state_count::try_state_returns_1_item`
+- `src/inner.rs::state_count::overlapping_transition_and_state_returns_2_item`
+- `src/machine.rs::state_count::try_state_returns_1_item`
 
-Evidence: instances compare equal when both their machine definitions and current states are equal. A different current state or machine definition makes them unequal.
+Evidence: a state can be registered without a transition. Registering a
+transition also registers its endpoints. Explicitly registering an existing
+endpoint does not introduce another state.
+
+
+## INV-016 — Isolated State Semantics
+
+**Status:** Direct
+
+Focused evidence:
+
+- `src/inner.rs::is_isolated::single_state_returns_true`
+- `src/inner.rs::is_isolated::outgoing_source_returns_false`
+- `src/inner.rs::is_isolated::incoming_target_returns_false`
+- `src/inner.rs::is_isolated::self_transition_returns_false`
+- `src/inner.rs::is_isolated::incoming_and_outgoing_returns_false`
+- `src/inner.rs::is_isolated::unknown_state_returns_false`
+- `src/machine.rs::is_isolated::single_state_returns_true`
+- `src/machine.rs::is_isolated::transition_source_returns_false`
+
+Evidence: a member state is isolated when it has neither incoming nor
+outgoing transitions. Incoming-only, outgoing-only, and self-transition
+states are non-isolated. Unknown states are not isolated.
+
+
+## INV-017 — Logical State Uniqueness
+
+**Status:** Direct
+
+Focused evidence:
+
+- `src/builder.rs::try_state::try_state_duplicate_state_not_counted`
+- `src/registry.rs::get_or_insert::duplicate_state_returns_old_id`
+- `src/registry.rs::get_or_insert::duplicate_registration_preserves_existing_ids`
+- `src/registry.rs::len::same_state_twice_returns_1_state`
+- `src/registry.rs::states::returns_unique_states`
+- `src/inner.rs::state_count::overlapping_transition_and_state_returns_2_item`
+
+Evidence: repeated registration of the same logical state preserves its
+identity and does not increase the state count.
+
+
+## INV-018 — Terminality Is Transition Independent
+
+**Status:** Direct
+
+Focused evidence:
+
+- `src/inner.rs::is_terminal::single_state_returns_true`
+- `src/inner.rs::is_terminal::one_transition_target_returns_true`
+- `src/inner.rs::is_terminal::one_transition_source_returns_false`
+- `src/inner.rs::is_terminal::self_transition_returns_false`
+- `src/inner.rs::is_terminal::multiple_transitions_connected_returns_false`
+- `src/inner.rs::is_terminal::unknown_state_returns_false`
+- `src/machine.rs::is_terminal::isolated_state_is_terminal`
+- `src/machine.rs::is_terminal::target_with_no_outgoing_source_is_terminal`
+- `src/instance.rs::is_terminal::is_terminal_on_initial_returns_true_on_terminal_state`
+- `src/instance.rs::is_terminal::is_terminal_on_initial_returns_false_on_self_transition`
+
+Evidence: a member state is terminal exactly when it has no outgoing
+transitions. An isolated state is terminal. A self-transition makes its
+state nonterminal. Unknown states are not terminal.
 
 ## Missing Direct Evidence Backlog
 
-None.
+### INV-011 — Safe Traversal Failure
+
+- Verify that a failed transition preserves the exposed machine definition
+  and the available outgoing transitions.
+
+### INV-014 — Instance Equality
+
+- Verify that instances at the same logical state compare equal when created
+  from independently constructed, logically equal machines.
+- Include different registration orders to exercise logical state identity.
