@@ -173,6 +173,7 @@ The builder validates registrations and constructs a machine.
 
 - **FS-035: Build Result** After successful registrations, `build` returns a `Machine` containing exactly the registered states and transitions, including for an empty definition.
 - **FS-045** and **FS-046** also describe the builder's state and transition counts.
+- **FS-019** describes the builder's check for an empty machine definition before construction.
 
 ## Transition
 
