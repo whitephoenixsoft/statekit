@@ -765,6 +765,19 @@ mod tests {
 
             Ok(())
         }
+
+        #[test]
+        fn with_additional_state_are_not_equal() -> Result<(), StateError> {
+            let machine1 = Machine::builder().try_allow("1", "2")?.build()?;
+            let machine2 = Machine::builder()
+                .try_allow("1", "2")?
+                .try_state("4")?
+                .build()?;
+
+            assert_ne!(machine1, machine2);
+
+            Ok(())
+        }
     }
 
     mod is_empty {
@@ -782,6 +795,15 @@ mod tests {
         #[test]
         fn is_empty_transitions() -> Result<(), StateError> {
             let machine = Machine::builder().try_allow("1", "2")?.build()?;
+
+            assert!(!machine.is_empty());
+
+            Ok(())
+        }
+
+        #[test]
+        fn is_empty_states() -> Result<(), StateError> {
+            let machine = Machine::builder().try_state("1")?.build()?;
 
             assert!(!machine.is_empty());
 

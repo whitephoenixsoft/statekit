@@ -112,4 +112,32 @@ mod tests {
 
         Ok(())
     }
+
+    #[test]
+    fn different_source_are_not_equal() -> Result<(), StateError> {
+        let state1 = StateName::try_from("1")?;
+        let state2 = StateName::try_from("2")?;
+        let state3 = StateName::try_from("3")?;
+        let transition1 = Transition::new(&state1, &state2);
+
+        let transition2 = Transition::new(&state3, &state2);
+
+        assert_ne!(transition1, transition2);
+
+        Ok(())
+    }
+
+    #[test]
+    fn different_target_are_not_equal() -> Result<(), StateError> {
+        let state1 = StateName::try_from("1")?;
+        let state2 = StateName::try_from("2")?;
+        let state3 = StateName::try_from("3")?;
+        let transition1 = Transition::new(&state1, &state2);
+
+        let transition2 = Transition::new(&state1, &state3);
+
+        assert_ne!(transition1, transition2);
+
+        Ok(())
+    }
 }

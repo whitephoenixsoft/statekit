@@ -694,6 +694,23 @@ mod tests {
         }
 
         #[test]
+        fn similar_machines_are_equal2() -> Result<(), StateError> {
+            let machine1 = MachineBuilder::new()
+                .try_allow("1", "2")?
+                .try_state("3")?
+                .build_inner()?;
+
+            let machine2 = MachineBuilder::new()
+                .try_state("3")?
+                .try_allow("1", "2")?
+                .build_inner()?;
+
+            assert_eq!(machine1, machine2);
+
+            Ok(())
+        }
+
+        #[test]
         fn machines_with_different_sizes_are_not_equal() -> Result<(), StateError> {
             let machine1 = MachineBuilder::new().try_allow("1", "2")?.build_inner()?;
 
@@ -736,10 +753,45 @@ mod tests {
         }
 
         #[test]
+        fn different_machines_are_not_equal2() -> Result<(), StateError> {
+            let machine1 = MachineBuilder::new()
+                .try_allow("1", "2")?
+                .try_state("3")?
+                .build_inner()?;
+
+            let machine2 = MachineBuilder::new()
+                .try_allow("1", "2")?
+                .try_state("4")?
+                .build_inner()?;
+
+            assert_ne!(machine1, machine2);
+
+            Ok(())
+        }
+
+        #[test]
         fn empty_machines_are_equal() -> Result<(), StateError> {
             let m1 = MachineBuilder::new().build_inner()?;
             let m2 = MachineBuilder::new().build_inner()?;
             assert_eq!(m1, m2);
+
+            Ok(())
+        }
+
+        #[test]
+        fn empty_vs_1_state_are_not_equal() -> Result<(), StateError> {
+            let m1 = MachineBuilder::new().build_inner()?;
+            let m2 = MachineBuilder::new().try_state("1")?.build_inner()?;
+            assert_ne!(m1, m2);
+
+            Ok(())
+        }
+
+        #[test]
+        fn states_differ_machines_are_not_equal() -> Result<(), StateError> {
+            let m1 = MachineBuilder::new().try_state("1")?.build_inner()?;
+            let m2 = MachineBuilder::new().try_state("2")?.build_inner()?;
+            assert_ne!(m1, m2);
 
             Ok(())
         }

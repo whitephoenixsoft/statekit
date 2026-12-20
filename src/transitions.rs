@@ -360,6 +360,32 @@ mod tests {
         }
 
         #[test]
+        fn different_targets_are_not_equal() {
+            let mut items1 = Transitions::new();
+
+            items1.insert(1, 2);
+
+            let mut items2 = Transitions::new();
+
+            items2.insert(1, 3);
+
+            assert_ne!(items1, items2);
+        }
+
+        #[test]
+        fn different_sources_are_not_equal() {
+            let mut items1 = Transitions::new();
+
+            items1.insert(1, 2);
+
+            let mut items2 = Transitions::new();
+
+            items2.insert(2, 2);
+
+            assert_ne!(items1, items2);
+        }
+
+        #[test]
         fn different_length_transitions_are_not_equal() {
             let mut items1 = Transitions::new();
 
