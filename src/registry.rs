@@ -149,8 +149,8 @@ mod tests {
                 registered_ids.push(registry.get_or_insert(state));
             }
 
-            for i in 0usize..5 {
-                assert_eq!(registered_ids[i], i);
+            for (i, registered_id) in registered_ids.iter().enumerate().take(5) {
+                assert_eq!(*registered_id, i);
             }
 
             Ok(())
@@ -168,10 +168,10 @@ mod tests {
                 registered_ids.push(registry.get_or_insert(state));
             }
 
-            for i in 0usize..5 {
+            for (i, registered_id) in registered_ids.iter().enumerate().take(5) {
                 let s = i.to_string();
                 let state = StateName::try_from(s)?;
-                assert_eq!(registered_ids[i], registry.get_or_insert(state));
+                assert_eq!(*registered_id, registry.get_or_insert(state));
             }
 
             Ok(())
@@ -346,10 +346,10 @@ mod tests {
                 registered_ids.push(registry.get_or_insert(state));
             }
 
-            for i in 0usize..5 {
+            for (i, registered_id) in registered_ids.iter().enumerate().take(5) {
                 let s = i.to_string();
                 let state = StateName::try_from(s)?;
-                assert_eq!(registry.state_of(registered_ids[i]), Some(&state));
+                assert_eq!(registry.state_of(*registered_id), Some(&state));
             }
 
             Ok(())

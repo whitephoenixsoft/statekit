@@ -16,14 +16,14 @@ impl MachineInstance {
     /// if `initial` is not an existing state.
     pub(crate) fn try_new(machine: Arc<MachineInner>, initial: &str) -> Result<Self, StateError> {
         if let Some(id) = machine.id_of_name(initial) {
-            return Ok(Self {
+            Ok(Self {
                 machine,
                 current: id,
-            });
+            })
         } else {
-            return Err(StateError::UnknownInitialState {
+            Err(StateError::UnknownInitialState {
                 state: initial.to_owned(),
-            });
+            })
         }
     }
 

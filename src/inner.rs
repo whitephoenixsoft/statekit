@@ -139,7 +139,7 @@ impl PartialEq for MachineInner {
             n
         }
 
-        self.states == other.states && get_transitions(&self) == get_transitions(&other)
+        self.states == other.states && get_transitions(self) == get_transitions(other)
     }
 }
 
