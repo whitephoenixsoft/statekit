@@ -147,7 +147,7 @@ A `MachineInstance` represents mutable traversal state over an immutable machine
 
 - **FS-029: Independent Instances** Two instances referencing the same machine definition do not change each other's traversal state. Refines: INV-012
 - **FS-055: Shared Definition Access** Instances can share an immutable machine definition. The instance's `machine()` exposes the same logical definition independently of its current state. Refines: INV-009
-- **FS-060: Definition Lifetime** An instance remains usable after the `Machine` handle that created it is dropped.
+- **FS-061: Definition Lifetime** An instance remains usable after the `Machine` handle that created it is dropped.
 
 ### Equality
 
