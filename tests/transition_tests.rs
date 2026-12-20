@@ -217,7 +217,11 @@ fn machine_can_be_built_from_runtime_owned_transitions() -> Result<(), StateErro
 
 #[test]
 fn empty_builder_builds_valid_machine() -> Result<(), StateError> {
-    let machine = Machine::builder().build()?;
+    let builder = Machine::builder();
+
+    assert!(builder.is_empty());
+        
+    let machine = builder.build()?;
 
     assert_eq!(machine.transition_count(), 0);
     assert_eq!(machine.state_count(), 0);
