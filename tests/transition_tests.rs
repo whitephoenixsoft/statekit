@@ -220,7 +220,7 @@ fn empty_builder_builds_valid_machine() -> Result<(), StateError> {
     let builder = Machine::builder();
 
     assert!(builder.is_empty());
-        
+
     let machine = builder.build()?;
 
     assert_eq!(machine.transition_count(), 0);
