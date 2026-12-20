@@ -11,7 +11,7 @@ review-status: needs-review
 
 This report evaluates future readiness against [feature/ds-functions at 2921c0acde8344bef7cb2957e67aaf12766a30ad](https://github.com/whitephoenixsoft/statekit/commit/2921c0acde8344bef7cb2957e67aaf12766a30ad). It uses the [active roadmap](statekit/docs/roadmap.md), the [post-1.0 roadmap](./roadmap-1.x.md), and the [specification reconciliation](statekit-v0.5-specification-review.md).
 
-The roadmap describes possibilities. The [Foundation Specification](statekit/statekit-specification.md) and [Detailed Specification](statekit/statekit-detailed-spec.md) retain the current string-based contract. The following observations are proposals for future evaluation.
+The roadmap describes possibilities. The [Foundation Specification](statekit-specification.md) and [Detailed Specification](statekit-detailed-spec.md) retain the current string-based contract. The following observations are proposals for future evaluation.
 
 ## 1. Structural contracts expected to survive
 

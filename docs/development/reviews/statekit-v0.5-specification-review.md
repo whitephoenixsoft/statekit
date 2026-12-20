@@ -27,8 +27,8 @@ No new durable invariant is proposed. If generic identity is accepted later, rev
 
 | Artifact | Change |
 | --- | --- |
-| [Foundation Specification](statekit/statekit-specification.md) | Completes the two-set model, registration, direct queries, counts, enumeration, classification, errors, instance behavior, and current string identity. Replaces the misleading component sketches with the independent state-set relationship. |
-| [Detailed Specification](statekit/statekit-detailed-spec.md) | Completes component ownership, cross-component coordination, delegation, logical equality, and representation decisions. Adds a focused `StateError` section for the public error contract. |
+| [Foundation Specification](statekit-specification.md) | Completes the two-set model, registration, direct queries, counts, enumeration, classification, errors, instance behavior, and current string identity. Replaces the misleading component sketches with the independent state-set relationship. |
+| [Detailed Specification](statekit-detailed-spec.md) | Completes component ownership, cross-component coordination, delegation, logical equality, and representation decisions. Adds a focused `StateError` section for the public error contract. |
 | This report | Records the core review, identifier changes, discrepancies, and verification evidence. |
 | [Roadmap alignment](statekit-v0.5-roadmap-alignment.md) | Records future generalization and indexing considerations separately from current contracts. |
 
