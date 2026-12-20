@@ -143,6 +143,20 @@ impl MachineBuilder {
     pub fn state_count(&self) -> usize {
         self.states.len()
     }
+    
+    /// Returns whether there are no transitions.
+    ///
+    /// # Examples
+    /// ```
+    /// use statekit::{Machine, StateError};
+    ///
+    /// let builder = Machine::builder();
+    ///
+    /// assert!(builder.is_empty());
+    /// ```
+    pub fn is_empty(&self) -> bool {
+        self.states.len() == 0 && self.transitions.len() == 0
+    }
 }
 
 #[cfg(test)]
@@ -171,6 +185,31 @@ mod tests {
             let builder = MachineBuilder::new();
 
             assert_eq!(builder.transition_count(), 0);
+        }
+        
+        #[test]
+        fn is_empty_new_builder_returns_true() {
+            let builder = MachineBuilder::new();
+
+            assert!(builder.is_empty());
+        }
+        
+        #[test]
+        fn is_empty_adding_transition_is_not_empty() -> Result<(), StateError> {
+            let builder = MachineBuilder::new().try_allow("1", "1")?;
+
+            assert!(!builder.is_empty());
+
+            Ok(())
+        }
+        
+        #[test]
+        fn is_empty_adding_state_is_not_empty() -> Result<(), StateError> {
+            let builder = MachineBuilder::new().try_state("1")?;
+
+            assert!(!builder.is_empty());
+
+            Ok(())
         }
     }
 

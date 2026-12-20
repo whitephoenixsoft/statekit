@@ -136,12 +136,12 @@ Items to address:
 Consider: 
 - adding `try_state` to add an independent list of states (done)
 - adding `is_isolated` for orphaned single states to machine and machine instance (done)
-- adding `is_empty` to the builder and machine 
+- adding `is_empty` to the builder and machine (done)
 - adding `state_count` to machine (done)
 
 Todo:
-- add design document 
-- update specification 
+- add design document (done)
+- update specification (done)
 - adding additional api tests (done)
 - update outline documents
 - update README with new examples 
