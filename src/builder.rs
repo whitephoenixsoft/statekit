@@ -44,6 +44,7 @@ impl MachineBuilder {
     ///
     /// - [`StateError::AmbiguousStateName`] if an endpoint has leading or trailing
     ///   Unicode whitespace.
+    /// - [`StateError::EmptyState`] if an endpoint is empty or whitespace-only.
     ///
     /// # Examples
     /// ```
@@ -78,6 +79,7 @@ impl MachineBuilder {
     ///
     /// - [`StateError::AmbiguousStateName`] if an endpoint has leading or trailing
     ///   Unicode whitespace.
+    /// - [`StateError::EmptyState`] if an endpoint is empty or whitespace-only.
     ///
     /// # Examples
     /// ```
