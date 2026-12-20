@@ -322,7 +322,7 @@ impl Machine {
         self.inner.is_terminal(state)
     }
 
-    /// Returns whether there are no transitions.
+    /// Returns whether there are no states and transitions.
     ///
     /// # Examples
     /// ```

@@ -63,7 +63,7 @@ impl MachineInner {
 
     /// Returns whether `state` appears as either endpoint of a transition.
     pub(crate) fn contains_state(&self, state: &str) -> bool {
-        self.states.id_of_name(state) != None
+        self.states.id_of_name(state).is_some()
     }
 
     /// Returns an iterator over states directly reachable from `from`.

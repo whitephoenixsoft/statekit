@@ -2,8 +2,7 @@ use crate::StateName;
 
 /// A validated directed transition between two states.
 ///
-/// A `Transition` guarantees that both state names are valid
-/// and that the source and target states are different.
+/// A `Transition` guarantees that both state names are valid.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Transition<'a> {
     source: &'a StateName,
