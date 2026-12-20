@@ -393,7 +393,7 @@ mod tests {
 
             let mut items2 = Transitions::new();
 
-            items1.insert(1, 2);
+            items2.insert(1, 2);
             items2.insert(2, 1);
 
             assert_ne!(items1, items2);
