@@ -695,6 +695,84 @@ mod tests {
 
             Ok(())
         }
+        
+        #[test]
+        fn instances_are_not_equal_when_machine_definitions_differ2() -> Result<(), StateError> {
+            let first_machine = Machine::builder()
+            .try_allow("1", "2")?
+            .try_state("3")?
+            .build()?;
+
+            let second_machine = Machine::builder()
+            .try_allow("1", "2")?
+            .try_state("4")?
+            .build()?;
+
+            let first = first_machine.instance("1")?;
+            let second = second_machine.instance("1")?;
+
+            assert_ne!(first, second);
+
+            Ok(())
+        }
+        
+        #[test]
+        fn instances_are_not_equal_when_machine_sizes_differ() -> Result<(), StateError> {
+            let first_machine = Machine::builder()
+            .try_allow("1", "2")?
+            .try_state("3")?
+            .build()?;
+
+            let second_machine = Machine::builder()
+            .try_allow("1", "2")?
+            .build()?;
+
+            let first = first_machine.instance("1")?;
+            let second = second_machine.instance("1")?;
+
+            assert_ne!(first, second);
+
+            Ok(())
+        }
+        
+        #[test]
+        fn instances_are_not_equal_when_machine_sizes_differ2() -> Result<(), StateError> {
+            let first_machine = Machine::builder()
+            .try_allow("1", "2")?
+            .try_allow("3", "4")?
+            .build()?;
+
+            let second_machine = Machine::builder()
+            .try_allow("1", "2")?
+            .build()?;
+
+            let first = first_machine.instance("1")?;
+            let second = second_machine.instance("1")?;
+
+            assert_ne!(first, second);
+
+            Ok(())
+        }
+        
+        #[test]
+        fn instances_are_equal_when_machine_definitions_equal_unequal_order() -> Result<(), StateError> {
+            let first_machine = Machine::builder()
+            .try_allow("1", "2")?
+            .try_allow("3", "4")?
+            .build()?;
+
+            let second_machine = Machine::builder()
+            .try_allow("3", "4")?
+            .try_allow("1", "2")?
+            .build()?;
+
+            let first = first_machine.instance("1")?;
+            let second = second_machine.instance("1")?;
+
+            assert_eq!(first, second);
+
+            Ok(())
+        }
     }
 
     mod machine {
