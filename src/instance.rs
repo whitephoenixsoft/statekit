@@ -712,4 +712,52 @@ mod tests {
             Ok(())
         }
     }
+    
+    mod is_isolated {
+        use super::*;
+        
+        #[test]
+        fn no_incoming_or_outgoing_returns_true() -> Result<(), StateError> {
+            let machine = Machine::builder().try_state("1")?.build()?;
+
+            let instance = machine.instance("1")?;
+            
+            assert!(instance.is_isolated());
+            
+            Ok(())
+        }
+        
+        #[test]
+        fn just_outgoing_returns_false() -> Result<(), StateError> {
+            let machine = Machine::builder().try_allow("1", "2")?.build()?;
+
+            let instance = machine.instance("1")?;
+            
+            assert!(!instance.is_isolated());
+            
+            Ok(())
+        }
+        
+        #[test]
+        fn just_incoming_returns_false() -> Result<(), StateError> {
+            let machine = Machine::builder().try_allow("0", "1")?.build()?;
+
+            let instance = machine.instance("1")?;
+            
+            assert!(!instance.is_isolated());
+            
+            Ok(())
+        }
+        
+        #[test]
+        fn self_transitions_returns_false() -> Result<(), StateError> {
+            let machine = Machine::builder().try_allow("1", "1")?.build()?;
+
+            let instance = machine.instance("1")?;
+            
+            assert!(!instance.is_isolated());
+            
+            Ok(())
+        }
+    }
 }
