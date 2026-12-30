@@ -159,7 +159,7 @@ Maintain an independently mutable traversal position over a shared immutable def
 - **DS-035:** On successful traversal, the current state becomes the requested target. Realizes: FS-053; Preserves: FS-024
 - **DS-036:** Failed traversal leaves the instance unchanged. Preserves: FS-026
 - **DS-037:** Traversal changes only the receiving instance's position. Preserves: FS-029
-- **DS-038:** Expose the same logical machine definition through `machine()` independently of position and retain access for the instance lifetime. Realizes: FS-055, FS-060
+- **DS-038:** Expose the same logical machine definition through `machine()` independently of position and retain access for the instance lifetime. Realizes: FS-055, FS-061
 - **DS-039:** Compare instances by logical machine equality and current logical state equality. Realizes: FS-030
 
 ### Relationships
