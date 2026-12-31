@@ -475,6 +475,20 @@ mod tests {
         }
 
         #[test]
+        fn failure_does_not_change_the_machine() -> Result<(), StateError> {
+            let machine = Machine::builder().try_allow("1", "2")?.build()?;
+
+            let mut instance = machine.instance("1")?;
+
+            let result = instance.transition_to("4");
+
+            assert!(result.is_err());
+            assert_eq!(instance.machine(), machine);
+
+            Ok(())
+        }
+
+        #[test]
         fn transition_validation_uses_current_state_not_initial() -> Result<(), StateError> {
             let machine = Machine::builder()
                 .try_allow("1", "2")?
@@ -503,7 +517,7 @@ mod tests {
         }
 
         #[test]
-        fn transition_to_transitions_to_terminal_state() -> Result<(), StateError> {
+        fn transitions_to_terminal_state() -> Result<(), StateError> {
             let machine = Machine::builder().try_allow("1", "2")?.build()?;
 
             let mut instance = machine.instance("1")?;
@@ -691,18 +705,18 @@ mod tests {
 
             Ok(())
         }
-        
+
         #[test]
         fn instances_are_not_equal_when_machine_definitions_differ2() -> Result<(), StateError> {
             let first_machine = Machine::builder()
-            .try_allow("1", "2")?
-            .try_state("3")?
-            .build()?;
+                .try_allow("1", "2")?
+                .try_state("3")?
+                .build()?;
 
             let second_machine = Machine::builder()
-            .try_allow("1", "2")?
-            .try_state("4")?
-            .build()?;
+                .try_allow("1", "2")?
+                .try_state("4")?
+                .build()?;
 
             let first = first_machine.instance("1")?;
             let second = second_machine.instance("1")?;
@@ -711,17 +725,15 @@ mod tests {
 
             Ok(())
         }
-        
+
         #[test]
         fn instances_are_not_equal_when_machine_sizes_differ() -> Result<(), StateError> {
             let first_machine = Machine::builder()
-            .try_allow("1", "2")?
-            .try_state("3")?
-            .build()?;
+                .try_allow("1", "2")?
+                .try_state("3")?
+                .build()?;
 
-            let second_machine = Machine::builder()
-            .try_allow("1", "2")?
-            .build()?;
+            let second_machine = Machine::builder().try_allow("1", "2")?.build()?;
 
             let first = first_machine.instance("1")?;
             let second = second_machine.instance("1")?;
@@ -730,17 +742,15 @@ mod tests {
 
             Ok(())
         }
-        
+
         #[test]
         fn instances_are_not_equal_when_machine_sizes_differ2() -> Result<(), StateError> {
             let first_machine = Machine::builder()
-            .try_allow("1", "2")?
-            .try_allow("3", "4")?
-            .build()?;
+                .try_allow("1", "2")?
+                .try_allow("3", "4")?
+                .build()?;
 
-            let second_machine = Machine::builder()
-            .try_allow("1", "2")?
-            .build()?;
+            let second_machine = Machine::builder().try_allow("1", "2")?.build()?;
 
             let first = first_machine.instance("1")?;
             let second = second_machine.instance("1")?;
@@ -749,18 +759,19 @@ mod tests {
 
             Ok(())
         }
-        
+
         #[test]
-        fn instances_are_equal_when_machine_definitions_equal_unequal_order() -> Result<(), StateError> {
+        fn instances_are_equal_when_machine_definitions_equal_unequal_order()
+        -> Result<(), StateError> {
             let first_machine = Machine::builder()
-            .try_allow("1", "2")?
-            .try_allow("3", "4")?
-            .build()?;
+                .try_allow("1", "2")?
+                .try_allow("3", "4")?
+                .build()?;
 
             let second_machine = Machine::builder()
-            .try_allow("3", "4")?
-            .try_allow("1", "2")?
-            .build()?;
+                .try_allow("3", "4")?
+                .try_allow("1", "2")?
+                .build()?;
 
             let first = first_machine.instance("1")?;
             let second = second_machine.instance("1")?;
@@ -786,51 +797,51 @@ mod tests {
             Ok(())
         }
     }
-    
+
     mod is_isolated {
         use super::*;
-        
+
         #[test]
         fn no_incoming_or_outgoing_returns_true() -> Result<(), StateError> {
             let machine = Machine::builder().try_state("1")?.build()?;
 
             let instance = machine.instance("1")?;
-            
+
             assert!(instance.is_isolated());
-            
+
             Ok(())
         }
-        
+
         #[test]
         fn just_outgoing_returns_false() -> Result<(), StateError> {
             let machine = Machine::builder().try_allow("1", "2")?.build()?;
 
             let instance = machine.instance("1")?;
-            
+
             assert!(!instance.is_isolated());
-            
+
             Ok(())
         }
-        
+
         #[test]
         fn just_incoming_returns_false() -> Result<(), StateError> {
             let machine = Machine::builder().try_allow("0", "1")?.build()?;
 
             let instance = machine.instance("1")?;
-            
+
             assert!(!instance.is_isolated());
-            
+
             Ok(())
         }
-        
+
         #[test]
         fn self_transitions_returns_false() -> Result<(), StateError> {
             let machine = Machine::builder().try_allow("1", "1")?.build()?;
 
             let instance = machine.instance("1")?;
-            
+
             assert!(!instance.is_isolated());
-            
+
             Ok(())
         }
     }
