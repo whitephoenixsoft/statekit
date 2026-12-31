@@ -48,7 +48,7 @@ Test paths and names below describe the current suite. Internal unit tests live 
 
 Focused evidence:
 
-- `src/instance.rs::machine_returns_handle_to_same_machine_inner`
+- `src/instance.rs::machine::machine_returns_handle_to_same_machine_inner`
 - `tests/transition_tests.rs::independent_multi_threaded_instances`
 - `tests/ui/pass/machine_construction.rs::main`
 - `tests/ui/fail/machine_internal_access.rs::main`
@@ -57,7 +57,7 @@ Focused evidence:
 
 Evidence: instances can retain and share a built machine definition, and the public `Machine` API exposes inspection and instance construction without an obvious mutation operation.
 
-Compile-time tests verify that external consumers cannot access `Machine::inner` and that `Machine::transitions()` returns shared references that cannot be assigned to mutable transition references.
+Compile-time tests verify that external consumers cannot access `Machine::inner` and that `Machine::transitions()`  endpoints of a returned transition view cannot be accessed and modified directly.
 
 `machine_construction.rs` verifies supported public construction and inspection rather than immutability itself.
 
@@ -67,9 +67,9 @@ Compile-time tests verify that external consumers cannot access `Machine::inner`
 
 Focused evidence:
 
-- `src/builder.rs::try_allow_duplicate_transition_is_ignored`
-- `src/transitions.rs::duplicate_transition_is_stored_once`
-- `src/inner.rs::targets_from_duplicate_transition_is_stored_once`
+- `src/builder.rs::try_allow::try_allow_duplicate_transition_is_ignored`
+- `src/transitions.rs::len::duplicate_transition_is_stored_once`
+- `src/inner.rs::targets_from::targets_from_duplicate_transition_is_stored_once`
 
 Evidence: adding the same source-target pair repeatedly leaves one logical transition and one outgoing target.
 
@@ -79,10 +79,10 @@ Evidence: adding the same source-target pair repeatedly leaves one logical trans
 
 Focused evidence:
 
-- `src/builder.rs::try_allow_case_sensitive_from_has_three_states`
-- `src/builder.rs::try_allow_case_sensitive_from_has_two_transitions`
-- `src/builder.rs::try_allow_case_sensitive_to_has_three_states`
-- `src/builder.rs::try_allow_case_sensitive_to_has_two_transitions`
+- `src/builder.rs::try_allow::try_allow_case_sensitive_from_has_three_states`
+- `src/builder.rs::try_allow::try_allow_case_sensitive_from_has_two_transitions`
+- `src/builder.rs::try_allow::try_allow_case_sensitive_to_has_three_states`
+- `src/builder.rs::try_allow::try_allow_case_sensitive_to_has_two_transitions`
 - `src/state_name.rs::different_state_names_are_not_equal`
 - `src/builder.rs::try_state::try_state_is_case_sensitive`
 - `src/registry.rs::get_or_insert::state_registration_is_case_sensitive`
@@ -142,8 +142,8 @@ Evidence: callers can match concrete error variants and obtain useful display me
 
 Focused evidence:
 
-- `src/instance.rs::machine_returns_handle_to_same_machine_inner`
-- `src/instance.rs::instance_functions_with_no_handle`
+- `src/instance.rs::machine::machine_returns_handle_to_same_machine_inner`
+- `src/instance.rs::interdependence::instance_functions_with_no_handle`
 - `tests/transition_tests.rs::independent_multi_threaded_instances`
 
 Evidence: an instance retains the shared machine definition, and multiple instances can use it independently, including on separate threads.
@@ -154,7 +154,7 @@ Evidence: an instance retains the shared machine definition, and multiple instan
 
 Focused evidence:
 
-- `src/instance.rs::transition_validation_uses_current_state_not_initial`
+- `src/instance.rs::transition_to::transition_validation_uses_current_state_not_initial`
 - `src/instance.rs::can_transition_to::can_transition_to_returns_true_on_valid_edge`
 - `src/instance.rs::can_transition_to::can_transition_to_returns_false_on_unknown_edge`
 - `src/instance.rs::can_transition_to::can_transition_to_returns_false_when_edge_exists_from_disallowed_state`
@@ -191,7 +191,7 @@ The focused tests do not explicitly verify that the exposed machine definition a
 
 Focused evidence:
 
-- `src/instance.rs::two_instances_are_independent`
+- `src/instance.rs::interdependence::two_instances_are_independent`
 - `tests/transition_tests.rs::independent_multi_threaded_instances`
 
 Evidence: traversing one instance does not change another instance created from the same machine, including when they move on separate threads.
@@ -319,9 +319,3 @@ state nonterminal. Unknown states are not terminal.
 
 - Verify that a failed transition preserves the exposed machine definition
   and the available outgoing transitions.
-
-### INV-014 — Instance Equality
-
-- Verify that instances at the same logical state compare equal when created
-  from independently constructed, logically equal machines.
-- Include different registration orders to exercise logical state identity.
