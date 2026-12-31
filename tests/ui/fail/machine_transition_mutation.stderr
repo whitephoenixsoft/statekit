@@ -1,10 +1,11 @@
-error[E0308]: mismatched types
-  --> tests/ui/fail/machine_transition_mutation.rs:10:47
+error[E0616]: field `source` of struct `Transition` is private
+  --> tests/ui/fail/machine_transition_mutation.rs:12:25
    |
-10 |     let mutable_transition: &mut Transition = transition;
-   |                             ---------------   ^^^^^^^^^^ types differ in mutability
-   |                             |
-   |                             expected due to this
+12 |     *mutable_transition.source = "fail";
+   |                         ^^^^^^ private field
+
+error[E0616]: field `target` of struct `Transition` is private
+  --> tests/ui/fail/machine_transition_mutation.rs:13:25
    |
-   = note: expected mutable reference `&mut Transition`
-                      found reference `&Transition`
+13 |     *mutable_transition.target = "fail";
+   |                         ^^^^^^ private field

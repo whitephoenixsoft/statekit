@@ -103,7 +103,7 @@ Cleanup:
 - Changelog (done)
 - Final review (done)
 
-### Phase 7 - Data Structure Conversion 
+### Phase 7 - Data Structure Conversion -- COMPLETED
 
 **Goal:** Establish Statekit as a general, immutable state-transition data structure without imposing consumer-specific configuration restrictions.
 
@@ -134,26 +134,27 @@ Items to address:
 **Goal:** Add API that further support for direct neighbor analysis.
 
 Consider: 
-- adding `try_state` to add an independent list of states
-- adding `sources_to` for incoming states
-- adding `is_isolated` for orphaned single states
-- adding `is_empty` to the builder and machine
+- adding `try_state` to add an independent list of states (done)
+- adding `is_isolated` for orphaned single states to machine and machine instance (done)
+- adding `is_empty` to the builder and machine (done)
+- adding `state_count` to machine (done)
 
 Todo:
-- update specification 
-- adding additional property tests to cover new invariants
-- update outline documents
+- add design document (done)
+- update specification (done)
+- adding additional api tests (done)
+- update outline documents (done)
 - update README with new examples 
-- add doc tests
+- add doc tests (done)
 - update GitHub description 
-- move broken document example tests to compile-test fail doc folder 
+- move broken document example tests to compile-test fail doc folder
 
 Items to address:
-- States may exist independently of transitions
-- Machine equality includes both states and transitions
-- Transition endpoints may continue to introduce state implicitly
-- states are isolated with and without self transitions
-- Isolated states are also terminal states because they have no outgoing transitions.
+- States may exist independently of transitions (done)
+- Machine equality includes both states and transitions (done)
+- Transition endpoints may continue to introduce state implicitly (done)
+- states are isolated when they are not in a transition (done)
+- Isolated states are also terminal states because they have no outgoing transitions. (done)
 
 ### Phase 9 - Data Structure Tests and Benchmarks (v0.5.1)
 
@@ -161,12 +162,44 @@ Items to address:
 
 Consider:
 - adding new memory benchmarks
+- adding additional property tests to cover new invariants
+- adding new performance benchmarks
+- updating benchmark documents
+- update outline documents
+- adding failing historical document examples to preserve traceability. Mark each file with provenance information.
+
+### Phase 10 - Extended Data Structure Features (v0.6)
+
+**Goal:** Complete queries for direct neighbors and allow machine instance to find its direct neighbors while traversing.
+
+Consider:
+- adding `sources_to` for iterating incoming states.
+- adding `is_source` for states with no incoming transactions. 
+- adding `sources` to machine instance, mapping to `machine.sources_to`.
+- adding `targets` to machine instance, mapping to `machine.targets_from`.
+- adding new memory benchmarks
 - expanding property tests for better coverage
 - adding new performance benchmarks
 - updating benchmark documents
-- adding failing historical document examples to preserve traceability. Mark each file with provenance information.
 
-### Phase 10 - Multiple Representations (v0.6)
+Items to address:
+- `is_isolated` is both a source and a terminal state.
+- an independent state is both a source and a terminal state because it's isolated.
+- an unknown state is not isolated, a source, or terminal.
+- self transitions are not isolated, a source, or terminal.
+- states with both incoming and outgoing transitions are not isolated, a source, or terminal.
+- `is_source` classifies states mathematically if they are a source, regardless of a transition.
+- `sources` and `sources_to` is strictly based on states in a transition.
+
+### Phase 11 - Reference Model
+**Goal:** Establish an executable semantic baseline
+
+Consider:
+- creating a simple self contained model that accurately imitates statekit invariants.
+- add property tests for the reference model
+- replace the statekit property test model with the reference model.
+
+### Phase 12 - Multiple Representations (v0.7)
 
 **Goal:** Update the public runtime model to support different state identities
 
@@ -181,7 +214,7 @@ Runtime state identity / lowering
 - reference MachineInner and make it generic 
 - potentially change Machine to call MachineInner\<S\> with StateName as the type
 
-## Phase 11 - Multiple Representation Tests and Benchmarks (v0.6.1)
+## Phase 13 - Multiple Representation Tests and Benchmarks (v0.7.1)
 
 **Goal:** Update property tests and benchmarks
 
@@ -191,7 +224,7 @@ Consider:
 - adding new performance benchmarks
 - updating benchmark documents
 
-### Phase 12 - Optimization (v0.7)
+### Phase 14 - Optimization (v0.8)
 
 **Goal:** Runtime-oriented internal representation
 Evidence-driven indexing and memory tradeoffs
@@ -210,7 +243,7 @@ Runtime indexing / representation optimization. Examples include:
 - memory benchmarking
 - construction/runtime/memory tradeoff analysis
 
-### Phase 13 - API Freeze (v0.9)
+### Phase 15 - API Freeze (v0.9)
 
 No new features.
 
@@ -222,7 +255,7 @@ Answer questions:
 - Is this the API I'd be happy maintaining for five years?
 
 
-### Phase 14 - Production polish (v1.0)
+### Phase 16 - Production polish (v1.0)
 
 Only when the API seems acceptable.
 

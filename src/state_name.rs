@@ -1,16 +1,25 @@
 use crate::StateError;
+use std::str::FromStr;
 
 /// A validated state name within a machine.
 ///
 /// A `StateName` is guaranteed to be non-empty, not whitespace-only,
 /// and to contain no leading or trailing Unicode whitespace.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Ord, PartialOrd)]
 pub(crate) struct StateName(String);
 
 impl StateName {
     /// Returns the state name as a string slice.
     pub(crate) fn as_str(&self) -> &str {
         &self.0
+    }
+}
+
+impl FromStr for StateName {
+    type Err = StateError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
     }
 }
 
