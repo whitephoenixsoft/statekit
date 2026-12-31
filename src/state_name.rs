@@ -1,4 +1,5 @@
 use crate::StateError;
+use std::str::FromStr;
 
 /// A validated state name within a machine.
 ///
@@ -11,6 +12,14 @@ impl StateName {
     /// Returns the state name as a string slice.
     pub(crate) fn as_str(&self) -> &str {
         &self.0
+    }
+}
+
+impl FromStr for StateName {
+    type Err = StateError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
     }
 }
 
