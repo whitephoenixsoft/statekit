@@ -148,6 +148,8 @@ Todo:
 - add doc tests (done)
 - update GitHub description 
 - move broken document example tests to compile-test fail doc folder
+- migration guide updates
+- change log updates
 
 Items to address:
 - States may exist independently of transitions (done)
