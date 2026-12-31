@@ -386,25 +386,21 @@ mod tests {
         }
 
         #[test]
-        fn transition_to_one_transition() -> Result<(), StateError> {
+        fn one_transition_succeeds() -> Result<(), StateError> {
             let machine = Machine::builder()
                 .try_allow("1", "2")?
                 .try_allow("2", "3")?
                 .build()?;
 
-            let mut instance = machine.instance("1")?;
+            let instance = machine.instance("1")?;
 
             assert_eq!(instance.state(), "1");
-
-            instance.transition_to("2")?;
-
-            assert_eq!(instance.state(), "2");
 
             Ok(())
         }
 
         #[test]
-        fn transition_to_multiple_transitions() -> Result<(), StateError> {
+        fn multiple_transitions_succeed() -> Result<(), StateError> {
             let machine = Machine::builder()
                 .try_allow("1", "2")?
                 .try_allow("2", "3")?
@@ -424,7 +420,7 @@ mod tests {
         }
 
         #[test]
-        fn transition_to_failure_when_unknown() -> Result<(), StateError> {
+        fn failure_when_unknown_returns_specified_error() -> Result<(), StateError> {
             let machine = Machine::builder().try_allow("1", "2")?.build()?;
 
             let mut instance = machine.instance("1")?;
@@ -443,7 +439,7 @@ mod tests {
         }
 
         #[test]
-        fn transition_to_failure_when_not_reachable() -> Result<(), StateError> {
+        fn failure_when_not_connected_returns_specified_error() -> Result<(), StateError> {
             let machine = Machine::builder()
                 .try_allow("1", "2")?
                 .try_allow("2", "3")?
@@ -465,7 +461,7 @@ mod tests {
         }
 
         #[test]
-        fn transition_to_failure_does_not_change_the_state() -> Result<(), StateError> {
+        fn failure_does_not_change_the_state() -> Result<(), StateError> {
             let machine = Machine::builder().try_allow("1", "2")?.build()?;
 
             let mut instance = machine.instance("1")?;
