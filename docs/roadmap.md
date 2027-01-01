@@ -150,7 +150,7 @@ Todo:
 - change the lib.rs introduction (done)
 - move old README examples to retired compile-time tests (done)
 - add new README examples to document compile-time tests (done)
-- migration guide updates
+- migration guide updates (done)
 - change log updates
 - update GitHub description 
 
