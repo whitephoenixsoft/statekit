@@ -146,6 +146,7 @@ Todo:
 - update outline documents (done)
 - update README and add new examples (done)
 - add doc tests (done)
+- add missing unit tests for state_name fromstr
 - migration guide updates
 - change log updates
 - change cargo tags and description (done)
