@@ -3,7 +3,8 @@ use std::sync::Arc;
 
 /// An immutable state-machine definition.
 ///
-/// A `Machine` contains at zero or more transitions. Every stored state name and
+/// A `Machine` contains at zero or more states and transitions.
+/// Every stored state name and
 /// transition has already been validated by the builder.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Machine {
