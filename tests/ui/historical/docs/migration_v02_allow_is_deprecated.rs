@@ -1,6 +1,6 @@
 // Source: MIGRATION.md
 // Section: `MachineBuilder::allow` is deprecated
-// Compatibility: current
+// Compatibility: retired
 // Introduced: 0.2
 use statekit::{Machine, StateError};
 

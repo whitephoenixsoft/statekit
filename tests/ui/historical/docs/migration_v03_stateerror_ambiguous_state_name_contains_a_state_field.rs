@@ -1,6 +1,6 @@
 // Source: MIGRATION.md
 // Section: `StateError::AmbiguousStateName` contains a `state` field
-// Compatibility: current
+// Compatibility: retired
 // Introduced: 0.3
 use statekit::{Machine, StateError};
 
