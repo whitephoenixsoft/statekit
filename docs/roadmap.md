@@ -113,7 +113,6 @@ Consider:
 - updating the project core to remove opinionated restrictions (done)
 - updating iterators to support new infrastructure ie empty transitions (done)
 - updating specification to match the new architecture (done)
-
 Todo:
 - update specification (done)
 - change existing validation to match Invariant changes (done)
@@ -147,12 +146,12 @@ Todo:
 - update README and add new examples (done)
 - add doc tests (done)
 - add missing unit tests for state_name fromstr (done)
-- migration guide updates
-- change log updates
 - change cargo tags and description (done)
 - change the lib.rs introduction (done)
-- move old README examples to retired compile-time tests 
-- add new README examples to document compile-time tests
+- move old README examples to retired compile-time tests (done)
+- add new README examples to document compile-time tests (done)
+- migration guide updates
+- change log updates
 - update GitHub description 
 
 Items to address:
