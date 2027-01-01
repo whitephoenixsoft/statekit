@@ -146,14 +146,13 @@ Todo:
 - update outline documents (done)
 - update README and add new examples (done)
 - add doc tests (done)
-- update GitHub description 
-- move broken document example tests to compile-test fail doc folder
 - migration guide updates
 - change log updates
 - change cargo tags and description (done)
-- change the lib.rs introduction 
+- change the lib.rs introduction (done)
 - move old README examples to retired compile-time tests 
 - add new README examples to document compile-time tests
+- update GitHub description 
 
 Items to address:
 - States may exist independently of transitions (done)
