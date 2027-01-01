@@ -144,12 +144,14 @@ Todo:
 - update specification (done)
 - adding additional api tests (done)
 - update outline documents (done)
-- update README with new examples 
+- update README and add new examples 
 - add doc tests (done)
 - update GitHub description 
 - move broken document example tests to compile-test fail doc folder
 - migration guide updates
 - change log updates
+- change cargo tags and description (done)
+- change the lib.rs introduction 
 
 Items to address:
 - States may exist independently of transitions (done)
