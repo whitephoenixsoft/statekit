@@ -2,8 +2,310 @@
 
 This document describes breaking and behaviorally significant changes between Statekit releases and provides guidance for migrating existing code.
 
+Code examples in historical migration sections describe the behavior and public API of the referenced versions and may not compile against the latest release.
+
 The newest migration information appears first.
 
+## 0.4 -> 0.5
+
+Version 0.5 establishes Statekit as a more general-purpose state-machine data structure by allowing states to exist independently of transitions and removing previously imposed
+structural restrictions.
+
+Most existing validation and traversal code remains compatible. However, applications that rely on the previous structural restrictions or transition representation may require changes.
+
+### Empty machine definitions are now permitted
+
+In version 0.4, a machine was required to contain at least one transition.
+
+Version 0.4:
+
+```rust
+let result = Machine::builder().build();
+
+assert!(matches!(
+    result,
+    Err(StateError::NoTransitions)
+));
+```
+
+Version 0.5:
+
+```rust
+let machine = Machine::builder().build()?;
+
+assert!(machine.is_empty());
+assert_eq!(machine.state_count(), 0);
+assert_eq!(machine.transition_count(), 0);
+```
+
+`MachineBuilder::build()` retains its `Result<Machine, StateError>` return type.
+
+Applications that require at least one transition must now enforce that requirement independently.
+
+`StateError::NoTransitions` has been removed.
+
+An empty machine cannot initialize a `MachineInstance` because it contains no valid initial state.
+
+### Self-transitions are now permitted
+
+Version 0.5 permits transitions whose source and target represent the same logical state.
+
+Version 0.4:
+
+```rust
+let result = Machine::builder()
+    .try_allow("running", "running");
+
+assert!(matches!(
+    result,
+    Err(StateError::SelfTransition { .. })
+));
+```
+
+Version 0.5:
+
+```rust
+let machine = Machine::builder()
+    .try_allow("running", "running")?
+    .build()?;
+
+assert_eq!(machine.state_count(), 1);
+assert_eq!(machine.transition_count(), 1);
+assert!(machine.can_transition("running", "running"));
+
+let mut instance = machine.instance("running")?;
+
+instance.transition_to("running")?;
+assert_eq!(instance.state(), "running");
+```
+
+A self-transition must be explicitly registered to be permitted. It is not automatically available for every state.
+
+Applications that prohibit self-transitions must now enforce that restriction independently.
+
+`StateError::SelfTransition` has been removed.
+
+### States can exist independently of transitions
+
+Version 0.5 introduces `MachineBuilder::try_state()` for registering
+states without requiring a transition.
+
+```rust
+let machine = Machine::builder()
+    .try_state("manual-review")?
+    .build()?;
+
+assert!(machine.contains_state("manual-review"));
+assert_eq!(machine.state_count(), 1);
+assert_eq!(machine.transition_count(), 0);
+assert!(!machine.is_empty());
+```
+
+Adding transitions through `try_allow()` continues to register their endpoint states automatically.
+
+Independently registered states follow the same state-name validation and uniqueness requirements as transition endpoints.
+
+As a result:
+
+- `states()` enumerates all registered states, including states  that are not part of a transition.
+- `contains_state()` determines membership in the machine's  state set rather than membership among transition endpoints.
+- `state_count()` includes independently registered states,  both during construction and after the machine is built.
+- A `MachineInstance` may be initialized at a registered state  that has no transitions.
+
+`sources()` continues to enumerate only states that have at least one outgoing transition.
+
+### Unknown states are no longer considered terminal
+
+Version 0.4 considered unknown states terminal because they had no configured outgoing transitions.
+
+Version 0.5 requires a terminal state to belong to the machine definition and have no outgoing transitions.
+
+Given a machine containing the transition `draft -> approved`:
+
+Version 0.4:
+
+```rust
+assert!(machine.is_terminal("approved"));
+assert!(machine.is_terminal("unknown"));
+```
+
+Version 0.5:
+
+```rust
+assert!(machine.is_terminal("approved"));
+assert!(!machine.is_terminal("unknown"));
+```
+
+Applications should use `contains_state()` when they need to distinguish unknown states from registered states.
+
+Applications that only need to determine whether a supplied name has no outgoing transitions can use:
+
+```rust
+let has_no_targets =
+    machine.targets_from("unknown").next().is_none();
+```
+
+The behavior of `targets_from()` is unchanged.
+
+### Isolated states can now be identified
+
+Version 0.5 introduces `Machine::is_isolated()` and `MachineInstance::is_isolated()`.
+
+An isolated state belongs to the machine definition but has neither incoming nor outgoing transitions.
+
+```rust
+let machine = Machine::builder()
+    .try_allow("draft", "approved")?
+    .try_state("manual-review")?
+    .build()?;
+
+assert!(!machine.is_isolated("draft"));
+assert!(!machine.is_isolated("approved"));
+
+assert!(machine.is_isolated("manual-review"));
+assert!(machine.is_terminal("manual-review"));
+
+assert!(!machine.is_isolated("unknown"));
+
+let instance = machine.instance("manual-review")?;
+assert!(instance.is_isolated());
+assert!(instance.is_terminal());
+```
+
+Every isolated state is also terminal, but not every terminal state is isolated.
+
+A state with a self-transition is neither terminal nor isolated.
+
+### `Transition` now borrows its endpoint states
+
+Version 0.5 changes `Transition` from an owned value to a borrowed representation of a directed transition.
+
+Its type is now `Transition<'a>`.
+
+Consequently, `Machine::transitions()` returns an iterator over `Transition<'_>` values instead of references to owned `Transition` values.
+
+Version 0.4:
+
+```rust
+let transitions: Vec<&Transition> =
+    machine.transitions().collect();
+```
+
+Version 0.5:
+
+```rust
+let transitions: Vec<Transition<'_>> =
+    machine.transitions().collect();
+```
+
+Code that previously cloned transitions into an owned collection must migrate accordingly.
+
+Version 0.4:
+
+```rust
+let transitions: Vec<Transition> =
+    machine.transitions().cloned().collect();
+```
+
+Version 0.5:
+
+```rust
+let transitions: Vec<Transition<'_>> =
+    machine.transitions().collect();
+```
+
+Cloning a `Transition<'_>` does not create an independently owned copy of its endpoint state names.
+
+Applications that need to retain transition information independently of the machine definition can copy the names into owned values:
+
+```rust
+let transitions: Vec<(String, String)> = machine
+    .transitions()
+    .map(|transition| {
+        (
+            transition.source().to_owned(),
+            transition.target().to_owned(),
+        )
+    })
+    .collect();
+```
+
+Code using method references on the iterator may also require an adjustment.
+
+Version 0.4:
+
+```rust
+let sources: Vec<_> = machine.transitions()
+    .map(Transition::source)
+    .collect();
+```
+
+Version 0.5:
+
+```rust
+let sources: Vec<_> = machine.transitions()
+    .map(|transition| transition.source())
+    .collect();
+```
+
+Ordinary transition inspection remains unchanged:
+
+```rust
+for transition in machine.transitions() {
+    println!("{} -> {}",
+        transition.source(),
+        transition.target());
+}
+```
+
+### Machine equality includes independent states
+
+Two machines are equal when their logical state sets and directed transition sets are equal.
+
+Machines that contain identical transitions but different independently registered states are not equal.
+
+```rust
+let first = Machine::builder()
+    .try_allow("a", "b")?
+    .build()?;
+
+let second = Machine::builder()
+    .try_allow("a", "b")?
+    .try_state("c")?
+    .build()?;
+
+assert_ne!(first, second);
+```
+
+Registration order and internal identity assignment do not affect equality.
+
+Machine instance equality continues to compare both the logical machine definition and the current logical state.
+
+### Internal architectural changes
+
+Version 0.5 separates state storage from transition storage.
+
+Logical states are registered independently and assigned internal identities. Transitions reference those identities rather than owning their endpoint state names.
+
+Machine instances also reference internal state identities rather than storing independently owned current-state names.
+
+These changes support the structural independence of states and transitions and reduce duplication of stored state names.
+
+Internal state identities and storage representations are not part of Statekit's public API.
+
+### Migration summary
+
+Applications migrating from version 0.4 should:
+
+- Remove references to `StateError::NoTransitions` and  `StateError::SelfTransition`.
+- Enforce minimum transition counts and self-transition restrictions independently when required.
+- Review logic that relies on unknown states being terminal.
+- Review assumptions that every state belongs to a transition.
+- Update explicitly typed `Transition` collections and code that clones or retains transition values.
+
+Existing uses of `try_allow()`, `build()`, transition validation, and ordinary stateful traversal generally require no changes.
+
+State-name validation, machine immutability, logical transition uniqueness, and safe traversal failure remain unchanged.
 ## 0.3 -> 0.4
 
 Version 0.4 adds stateful traversal through `MachineInstance`. The release is additive and requires no changes to existing 0.3 code.
