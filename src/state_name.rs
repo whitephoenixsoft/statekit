@@ -89,6 +89,33 @@ mod tests {
     }
 
     #[test]
+    fn from_str_accepts_valid_state_name() {
+        let result = StateName::from_str("Idle").unwrap();
+
+        assert_eq!(result, StateName::try_from("Idle").unwrap());
+    }
+
+    #[test]
+    fn from_str_rejects_invalid_state_name() {
+        assert!(StateName::from_str("").is_err());
+    }
+
+    #[test]
+    fn from_str_preserves_validation_error() {
+        assert_eq!(
+            StateName::from_str("").unwrap_err(),
+            StateName::try_from("").unwrap_err()
+        );
+    }
+
+    #[test]
+    fn state_name_can_be_parsed_from_str() {
+        let result = "Idle".parse::<StateName>().unwrap();
+
+        assert_eq!(result, StateName::try_from("Idle").unwrap());
+    }
+
+    #[test]
     fn validate_state_name_one_word_returns_ok() {
         let result = validate_state_name("something");
 
