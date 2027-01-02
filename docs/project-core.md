@@ -1,7 +1,7 @@
 ---
 project: statekit
 category: foundation
-version: 0.4
+version: 0.5
 status: active
 review-status: reviewed
 ---
@@ -14,8 +14,15 @@ It is not intended to replace specifications, roadmaps, tests, benchmarks, sourc
 
 ## Project Identity
 
-Statekit is an immutable state transition validator
-for applications that model workflow as data.
+A lightweight, immutable state-machine data structure for validation, inspection, and traversal.
+
+## Capabilities 
+
+**CAP-001: Immutable Machine Definition**
+Provide an immutable machine definition that allows queries to states that have directed relationships.
+
+**CAP-002: Traversable Machine Instance**
+Provide a instance of the machine definition can traverse directed state relationships.
 
 ## Intents
 
@@ -37,7 +44,7 @@ State machines are intended to be defined from data rather than requiring machin
 ## Boundaries / Durable Intent
 
 **BI-001: Building Block**
-Statekit remains a validation building block rather than becoming a process, workflow, policy, or pathfinding engine.
+Statekit remains a structural building block rather than becoming a process, workflow, policy, or pathfinding engine.
 
 **BI-002: Hidden Internal Storage**
 Internal storage/representation is not part of the public domain contract.
@@ -50,11 +57,13 @@ Scheduling and synchronization policy belong to the host application.
 **INV-001: Machine Immutability**
 A built state machine is immutable.
 
-**INV-002: No Self Transitions**
-Self transitions are rejected.
+**(Retired)** INV-002: No Self Transitions
+Self transitions were rejected.
+- Retired on version v0.5
 
-**INV-003: Non-Empty Transition Set**
-A valid machine contains at least one transition.
+**(Retired)** INV-003: Non-Empty Transition Set
+A valid machine has to contain at least one transition.
+- Retired on version v0.5
 
 **INV-004: Logical Transition Uniqueness**
 Duplicate transitions with the same source and target represent the same logical transition.
@@ -63,7 +72,7 @@ Duplicate transitions with the same source and target represent the same logical
 State names are case sensitive.
 
 **INV-006: Runtime Configuration**
-A state machine can be configured from data during application runtime.
+A machine definition can be configured from data during application runtime.
 
 **INV-007: Earliest Valid Error Detection**
 Validation errors are reported at the earliest point at which they can be determined to be invalid.
@@ -75,7 +84,7 @@ State errors implement the standard Rust error interface and remain straightforw
 Machine instances can safely share an immutable machine definition.
 
 **INV-010: Valid Traversal**
-A machine instance can transition only along transitions allowed by its machine.
+A machine instance can transition only along transitions allowed by its machine definition.
 
 **INV-011: Safe Traversal Failure**
 Failed instance transitions have no observable effect.
@@ -84,10 +93,22 @@ Failed instance transitions have no observable effect.
 Instances sharing a machine maintain independent traversal state.
 
 **INV-013: Machine Equality**
-Machine equality reflects machine definition, not shared allocation identity.
+Machine equality reflects machine definition, not shared allocation identity. A machine is equal if and only if both the logical states and transitions are equal.
 
 **INV-014: Instance Equality**
 Instances on equal machine definitions and in the same state are equal. This is because two instances can be in the same logical traversal position.
+
+**INV-015: States are independent of transitions**
+A state may exist in the machine definition without participating in any transition. Every transition endpoint must belong to the machine's state set.
+
+**INV-016: Isolated State Semantics**
+A state is isolated if and only if it has no incoming or outgoing transitions.
+
+**INV-017: Logical State Uniqueness**
+Duplicate states with the same name or identifier represent the same logical state.
+
+**INV-018: Terminality is transition independent**
+A state belonging to the machine definition is terminal if and only if it has no outgoing transitions.
 
 ## Decisions
 
@@ -180,3 +201,8 @@ Instances on equal machine definitions and in the same state are equal. This is 
 Supports: I-002, I-003, I-005
 Preserves: BI-001, BI-002
 Reason: A focused structural foundation keeps Statekit small, reusable, evolvable, and correct while avoiding unnecessary execution semantics, domain policy, and framework complexity.
+
+**D-014: Compile-Time Tests with  `trybuild`**
+> Statekit uses `trybuild` for compile-time tests
+
+Reason: Certain invariants such as immutability invariants can only be verified during compilation. Additionally, compile-time tests allow for historical verification of code example validity in documents such as the project README.

@@ -1,6 +1,6 @@
 // Source: MIGRATION.md
 // Section: `Machine::targets_from` now returns an iterator directly
-// Compatibility: current
+// Compatibility: retired
 // Introduced: 0.3
 use statekit::{Machine, StateError};
 

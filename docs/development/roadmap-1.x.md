@@ -3,7 +3,7 @@ project: statekit
 category: planning
 version: 1
 status: draft
-review-status: needs-review
+review-status: reviewed
 ---
 
 # Statekit Implementation Roadmap Post 1.0
@@ -11,21 +11,21 @@ review-status: needs-review
 ## Purpose
 
 To define how statekit will evolve after version 1.0.
-
 All decisions here are likely to change at any time.
 
 ## Phases
 
 ### Phase 1 - Structural Introspection (v1.1)
 
-**Goal:** Statekit validates, inspects, and safely traverses data-defined state machines.
+**Goal:** Extend immediate neighbor functions.
 
 Plan:
 - Update the Project Core to reflect new values and invariants.
 
 Consider:
-- roots() - states with zero incoming transitions.
 - terminals() - states with zero outgoing transitions.
+- in_degree(state) - the number of incoming transitions 
+- out_degree(state) - the number of outgoing transitions 
 
 Feature organization: 
 - Consider separating the foundational machine API from optional instance and analysis capabilities using Cargo features. Preserve the full API under default features. Evaluate dependency size, build performance, and feature-combination testing before finalizing the configuration.
@@ -50,13 +50,13 @@ Methods:
 - can_reach_terminal(state)
 - has_predecessors(state)
 - has_successors(state)
-- in_degree(state)
-- out_degree(state)
 - has_cycles() - machine level check
 - cycles()
 - is_cyclic(state) - whether state is in a cycle 
 - instance.reachable_states()
 - instance.can_reach(D)
+- is_isomorphic(machine)
+- contains_subgraph_isomorphic_to(machine)
 
 Approach:
 - Compatibility: Preserve existing public methods unless a change is independently justified.

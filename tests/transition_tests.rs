@@ -6,6 +6,7 @@ fn workflow_machine() -> Result<Machine, StateError> {
         .try_allow("queued", "running")?
         .try_allow("running", "completed")?
         .try_allow("running", "failed")?
+        .try_state("idle")?
         .build()
 }
 
@@ -37,25 +38,6 @@ fn rejects_transition_not_defined_by_the_workflow() -> Result<(), StateError> {
 }
 
 #[test]
-fn rejects_an_empty_machine_definition() {
-    let result = Machine::builder().build();
-
-    assert!(matches!(result, Err(StateError::NoTransitions)));
-}
-
-#[test]
-fn rejects_a_self_transition() {
-    let result = Machine::builder().try_allow("running", "running");
-
-    assert!(matches!(
-        result,
-        Err(StateError::SelfTransition {
-            ref state
-        }) if state == "running"
-    ));
-}
-
-#[test]
 fn rejects_ambiguous_state_names() {
     let result = Machine::builder().try_allow("queued ", "running");
 
@@ -80,7 +62,10 @@ fn exposes_machine_structure_for_inspection() -> Result<(), StateError> {
     let mut states: Vec<_> = machine.states().collect();
     states.sort();
 
-    assert_eq!(states, vec!["completed", "failed", "queued", "running"]);
+    assert_eq!(
+        states,
+        vec!["completed", "failed", "idle", "queued", "running"]
+    );
 
     let mut transitions: Vec<_> = machine
         .transitions()
@@ -138,6 +123,21 @@ fn terminal_states_report_correctly() -> Result<(), StateError> {
     assert!(machine.is_terminal("failed"));
 
     assert!(!machine.is_terminal("queued"));
+
+    assert!(machine.is_terminal("idle"));
+
+    Ok(())
+}
+
+#[test]
+fn isolated_states_report_correctly() -> Result<(), StateError> {
+    let machine = workflow_machine()?;
+
+    assert!(!machine.is_isolated("failed"));
+
+    assert!(!machine.is_isolated("queued"));
+
+    assert!(machine.is_isolated("idle"));
 
     Ok(())
 }
@@ -211,6 +211,21 @@ fn machine_can_be_built_from_runtime_owned_transitions() -> Result<(), StateErro
     assert!(machine.can_transition("running", "completed"));
     assert!(machine.can_transition("running", "failed"));
     assert!(!machine.can_transition("completed", "running"));
+
+    Ok(())
+}
+
+#[test]
+fn empty_builder_builds_valid_machine() -> Result<(), StateError> {
+    let builder = Machine::builder();
+
+    assert!(builder.is_empty());
+
+    let machine = builder.build()?;
+
+    assert_eq!(machine.transition_count(), 0);
+    assert_eq!(machine.state_count(), 0);
+    assert!(machine.is_empty());
 
     Ok(())
 }

@@ -14,4 +14,4 @@ These are compile-tests used to prove the feasability of the examples publicly s
 
 **pass/docs/\*.rs:** examples in existing documentation that compile
 **fail/docs/\*.rs:** examples from previous version that have broken compatibility
-**historical/docs/\*.rs:** examples that have been retired or retained for reference but with no compatability checks
+**historical/docs/\*.rs:** examples that have been retired or retained for reference but pass compatability checks

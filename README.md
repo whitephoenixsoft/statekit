@@ -1,32 +1,50 @@
 # Statekit
 
-An immutable state transition validator for applications that model workflow as data.
+A lightweight, immutable state-machine data structure for validation, inspection, and traversal.
 
-## Purpose
-Many applications model workflows such as order processing, ticketing, or document approval.
+Statekit separates the definition of permitted state relationships from the application logic that consumes them.
 
-When those workflows are configuration-driven or stored as data rather than hard-coded enums and `match` statements, validating legal transitions becomes repetitive.
-
-Statekit provides an immutable state-machine definition that validates whether a transition is permitted.
+A machine definition consists of a set of logical states and a set of permitted directed transitions. Definitions can be constructed programmatically or from data supplied at runtime.
 
 ## Why use Statekit?
 
-Statekit is intended for applications where states are not known at compile time.
+A state machine's structure can be useful independently of the code that executes it. Statekit provides a reusable, validated definition without requiring applications to encode their transition relationships directly into application logic.
 
-Examples include:
+Statekit supports three primary capabilities:
 
-- workflows loaded from configuration
-- user-defined business processes
-- state machines stored in a database
-- plugins that define additional states
+- **Validation:** Determine whether a directed transition is permitted.
+- **Inspection:** Query states, transitions, and structural properties.
+- **Traversal:** Maintain independent traversal state over a shared, immutable machine definition.
 
-## Status
+Applications can use any of these capabilities without adopting a particular execution model or framework. A machine remains useful even when no instance is created.
 
-Statekit is under active development.
+Statekit is designed to remain small, provide a simple public API, and keep its internal representation independent of its structural and behavioral contracts.
 
-Current release: v0.4.1
+## Use Cases
 
-Statekit follows semantic versioning. As a pre-1.0 crate, its public API may evolve between minor releases.
+### Transition validation
+
+- Validate proposed changes to the lifecycle of an order, ticket, document, or other entity.
+- Validate transitions defined by business processes, database records, configuration files, or plugins.
+- Check the structural validity of state sequences recorded in application logs.
+- Validate transitions between states in a communication protocol while the host handles protocol events and data.
+
+### Structural inspection
+
+- Inspect configuration-driven state machines before using them.
+- Identify terminal and isolated states in a model.
+- Generate state-machine diagrams or expose structurally permitted next states in a user interface.
+- Compare machine definitions to detect logical changes in a model or configuration.
+
+### Controlled traversal
+
+- Track the lifecycle of game entities, devices, or other application objects.
+- Maintain independent traversal state for multiple jobs or sessions using the same machine definition.
+- Simulate sequences of state transitions or use a machine definition as a structural reference for testing another application.
+
+### Foundations for larger systems
+
+Statekit can serve as a structural building block for process and workflow engines, low-code platforms, configuration compilers, state-machine modeling tools, and governance systems. These consumers can build their own execution, analysis, and domain-specific capabilities on top of Statekit.
 
 ## Installation
 
@@ -34,16 +52,46 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-statekit = "0.4.1"
+statekit = "0.5.0"
 ```
 
 ## Examples
 
-### Validation Example
+### Defining a Machine
 
-There are two ways to use Statekit. 
+States and transitions can be defined from data. Register states independently with `try_state()` or implicitly by adding transitions with `try_allow()`. Once built, the machine definition is immutable.
 
-It can be used statelessly:
+```rust
+use statekit::{Machine, StateError};
+
+fn main() -> Result<(), StateError> {
+    let transitions = [
+        ("queued", "running"),
+        ("running", "completed"),
+        ("running", "failed"),
+    ];
+
+    let mut builder = Machine::builder()
+        .try_state("manual-review")?;
+
+    for (source, target) in transitions {
+        builder = builder.try_allow(source, target)?;
+    }
+
+    let machine = builder.build()?;
+
+    assert_eq!(machine.state_count(), 5);
+    assert_eq!(machine.transition_count(), 3);
+
+    Ok(())
+}
+```
+
+In an application, the transition data could come from a configuration file, a database, or another model. Statekit does not prescribe how that data is stored or loaded.
+
+### Validation
+
+A machine can validate transitions without maintaining a current state. A direct transition is permitted if and only if it belongs to the definition; the existence of a path through intermediate states does not make a direct transition valid.
 
 ```rust
 use statekit::{Machine, StateError};
@@ -52,19 +100,21 @@ fn main() -> Result<(), StateError> {
     let machine = Machine::builder()
         .try_allow("queued", "running")?
         .try_allow("running", "completed")?
-        .try_allow("running", "failed")?
         .build()?;
 
     machine.validate_transition("queued", "running")?;
 
     assert!(machine.can_transition("queued", "running"));
     assert!(!machine.can_transition("queued", "completed"));
+    assert!(machine.validate_transition("queued", "completed").is_err());
 
     Ok(())
 }
 ```
 
-Or it can be used statefully:
+### Inspection
+
+Inspect the state and transition sets without creating a machine instance.
 
 ```rust
 use statekit::{Machine, StateError};
@@ -73,130 +123,174 @@ fn main() -> Result<(), StateError> {
     let machine = Machine::builder()
         .try_allow("queued", "running")?
         .try_allow("running", "completed")?
-        .try_allow("running", "failed")?
+        .try_state("manual-review")?
         .build()?;
 
-   let mut instance = machine.instance("queued")?;
+    assert_eq!(machine.state_count(), 4);
+    assert_eq!(machine.transition_count(), 2);
+    assert!(machine.contains_state("manual-review"));
 
-   instance.transition_to("running")?;
+    // A terminal state has no outgoing transitions.
+    assert!(machine.is_terminal("completed"));
 
-   assert!(instance.can_transition_to("completed"));
-   assert!(!instance.can_transition_to("queued"));
+    // An isolated state has no incoming or outgoing transitions.
+    assert!(machine.is_isolated("manual-review"));
+    assert!(machine.is_terminal("manual-review"));
 
-   Ok(())
-}
-   
-```
+    // Unknown states are neither terminal nor isolated.
+    assert!(!machine.contains_state("unknown"));
+    assert!(!machine.is_terminal("unknown"));
+    assert!(!machine.is_isolated("unknown"));
 
-### Inspecting a Machine
-
-Statekit exposes transition information so applications can build additional functionality around their state-machine definitions.
-
-```rust
-for source in machine.sources() {
-    println!("{source}");
-
-    for target in machine.targets_from(source) {
-        println!(" -> {target}");
+    for state in machine.states() {
+        println!("{state}");
     }
+
+    for source in machine.sources() {
+        for target in machine.targets_from(source) {
+            println!("{source} -> {target}");
+        }
+    }
+
+    for transition in machine.transitions() {
+        println!("{} -> {}", transition.source(), transition.target());
+    }
+
+    Ok(())
 }
 ```
 
-`targets_from()` returns an empty iterator when a state has no outgoing transitions, including unknown states and states that appear only as transition targets.
-
-```rust
-for state in machine.states() {
-    println!("{state}");
-}
-```
-
-`Machine::transitions()` exposes immutable `Transition` values with source and target state names.
-
-```rust
-for transition in machine.transitions() {
-    println!(
-        "{} -> {}",
-        transition.source(),
-        transition.target()
-    );
-}
-```
+`states()` enumerates all member states, including isolated states. `sources()` enumerates states with at least one outgoing transition, not necessarily states with no incoming transitions. `targets_from()` enumerates direct outgoing targets and returns an empty iterator when no such transitions exist, including for unknown states. `transitions()` exposes immutable transition values with source and target state names.
 
 Iteration order is unspecified.
 
-### Terminality
+### Traversal
 
-`Machine::is_terminal(state)` determines whether a specified state has no outgoing transitions. `MachineInstance::is_terminal()` checks the instance's current state.
+Create a mutable `MachineInstance` to track a current state and traverse only permitted transitions. Different instances can share the same machine definition while maintaining independent traversal state.
 
 ```rust
-let machine = Machine::builder()
-	.try_allow("queued", "running")?
+use statekit::{Machine, StateError};
+
+fn main() -> Result<(), StateError> {
+    let machine = Machine::builder()
+        .try_allow("queued", "running")?
+        .try_allow("running", "running")?
+        .try_allow("running", "completed")?
         .build()?;
 
-let instance = machine.instance("running")?;
+    let mut first = machine.instance("queued")?;
+    let second = machine.instance("queued")?;
 
-assert!(machine.is_terminal("running"));
-assert!(instance.is_terminal());
+    first.transition_to("running")?;
+
+    // A self transition is permitted when explicitly registered.
+    first.transition_to("running")?;
+    assert_eq!(first.state(), "running");
+
+    assert_eq!(second.state(), "queued");
+
+    // A failed transition does not change the instance.
+    assert!(first.transition_to("queued").is_err());
+    assert_eq!(first.state(), "running");
+
+    assert!(first.can_transition_to("completed"));
+    first.transition_to("completed")?;
+    assert!(first.is_terminal());
+
+    Ok(())
+}
 ```
 
-## Invariants
+A self transition is a permitted transition to the same logical state. Its application-specific meaning, if any, is determined by the host.
 
-- State names must not be empty or consist entirely of whitespace.
-- State names must not begin or end with Unicode whitespace.
-- State names are case-sensitive.
-- Self-transitions are rejected.
-- Cycles between distinct states are permitted.
-- A machine must contain at least one transition.
-- Duplicate transitions between the same source and target are stored as a single logical transition.
-- A transition attempt is rejected unless it is allowed by the machine definition.
-- Instances must be initialized with an existing state.
-- Instances can transition only to target states permitted by the machine definition.
+### Structural Properties
 
-## Validation
+An empty definition and a definition containing only states are valid machines. Machine equality reflects logical state and transition membership rather than registration order or internal storage.
 
-`try_allow()` validates state names and transition relationships when they are added.
+```rust
+use statekit::{Machine, StateError};
 
-`build()` validates machine-level requirements, including that at least one transition exists.
+fn main() -> Result<(), StateError> {
+    let empty = Machine::builder().build()?;
+    assert!(empty.is_empty());
 
-`validate_transition()` and `transition_to()` validate transitions from the allowed list.
+    let isolated = Machine::builder()
+        .try_state("manual-review")?
+        .build()?;
 
-## Features
+    assert!(!isolated.is_empty());
+    assert_eq!(isolated.transition_count(), 0);
+    assert!(isolated.is_isolated("manual-review"));
 
-### Error Handling
+    let first = Machine::builder()
+        .try_allow("a", "b")?
+        .try_state("c")?
+        .build()?;
 
-All public Statekit errors implement `std::error::Error`.
+    let second = Machine::builder()
+        .try_state("c")?
+        .try_allow("a", "b")?
+        .try_allow("a", "b")?
+        .build()?;
 
-### Immutability
+    assert_eq!(first, second);
 
-Once constructed, a machine cannot be modified.
+    let third = Machine::builder()
+        .try_allow("a", "b")?
+        .build()?;
 
-This allows a machine definition to be reused safely without callers mutating its transition structure.
+    assert_ne!(first, third);
 
-### Concurrency Support
+    Ok(())
+}
+```
 
-An instance can be created from the stateless machine definition to traverse the states permitted by the machine definition. 
+## Structural and Behavioral Guarantees
 
-These instances share the machine definition and can work concurrently even if the machine definition handle has been dropped. 
+### Machine definitions
 
-Synchronization of mutable instances is the responsibility of the host application.
+- A constructed machine definition cannot be modified.
+- Every transition endpoint belongs to the machine's state set.
+- States may exist independently of transitions. Empty definitions, self transitions, and cycles are permitted.
+- Duplicate logical states and duplicate directed transitions are represented only once.
+- A member state is terminal if it has no outgoing transitions and isolated if it has no incoming or outgoing transitions. An isolated state is also terminal.
+- Two machines are equal if and only if both their logical state sets and directed transition sets are equal.
 
-### Semantic Equality
+### State identity and validation
 
-Two machines are equal when their machine definitions are equal. Two instances are equal when they reference equal machine definitions and are on the same traversal state.
+- State names are case-sensitive and are matched exactly, without normalization or trimming.
+- State names must not be empty or consist entirely of whitespace, and must not begin or end with Unicode whitespace.
+- The builder rejects invalid state names during registration through `try_state()` and `try_allow()`, rather than deferring these errors to traversal.
+- `validate_transition()` rejects a transition that does not belong to the machine definition.
+- Statekit provides matchable errors implementing `std::error::Error`.
 
-## What It Is Not
+### Machine instances
 
-Statekit is not:
-- a process engine
-- a policy engine
-- a pathfinding library
-- a workflow engine
+- Instances must be initialized with an existing state and can only traverse permitted directed transitions.
+- Failed transitions have no observable effect on an instance.
+- Instances sharing a machine definition maintain independent mutable traversal state.
+- Two instances are equal if their machine definitions are equal and their current logical states are equal.
+- Instances retain access to their shared immutable definition even after the original machine handle is dropped. Synchronization and scheduling of mutable instances are the responsibility of the host application.
 
-Statekit can be used as a building block for these kinds of systems, but intentionally does not implement them.
+## Architectural Boundaries
+
+Statekit is a state-machine data structure, not a process engine, workflow engine, policy engine, or general-purpose pathfinding library.
+
+Statekit provides structural state-machine capabilities without defining application-specific execution semantics, events, actions, guards, scheduling, or persistence. It validates whether a transition belongs to the definition, not whether the transition satisfies an application's business rules.
+
+Applications can build these additional capabilities on top of Statekit without coupling their meaning to its internal representation.
+
+## Status
+
+This README describes Statekit v0.5.0.
+
+Statekit is under active development and follows semantic versioning. As a pre-1.0 crate, its public API may evolve between minor releases.
 
 ## Documentation
 
-- [Statekit Specification](docs/statekit-specification.md) — domain definitions and invariants
+- [API Documentation](https://docs.rs/statekit) — public Rust API
+- [Project Core](docs/project-core.md) — durable intent, decisions, and invariants
+- [Statekit Specification](docs/statekit-specification.md) — domain definitions and behavioral contracts
 - [Migration Guide](MIGRATION.md) — guidance for upgrading between releases
 - [Changelog](CHANGELOG.md) — notable changes by release
 - [Benchmarks](docs/benchmarks/README.md) — performance measurements and methodology for Statekit
@@ -213,5 +307,5 @@ Statekit is built with help from the Rust ecosystem and uses the following crate
 Thank you to the maintainers and contributors of these projects.
 
 ## License
-MIT
 
+MIT

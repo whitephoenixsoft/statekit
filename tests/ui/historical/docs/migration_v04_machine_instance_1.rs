@@ -1,6 +1,6 @@
 // Source: MIGRATION.md
 // Section: New `MachineInstance` for stateful traversal of `Machine`
-// Compatibility: current
+// Compatibility: retired
 // Introduced: 0.4
 use statekit::{Machine, StateError};
 

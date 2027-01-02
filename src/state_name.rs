@@ -1,10 +1,11 @@
 use crate::StateError;
+use std::str::FromStr;
 
 /// A validated state name within a machine.
 ///
 /// A `StateName` is guaranteed to be non-empty, not whitespace-only,
 /// and to contain no leading or trailing Unicode whitespace.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Ord, PartialOrd)]
 pub(crate) struct StateName(String);
 
 impl StateName {
@@ -12,10 +13,13 @@ impl StateName {
     pub(crate) fn as_str(&self) -> &str {
         &self.0
     }
+}
 
-    /// Consumes the state name and returns its owned string.
-    pub(crate) fn into_string(self) -> String {
-        self.0
+impl FromStr for StateName {
+    type Err = StateError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
     }
 }
 
@@ -82,6 +86,33 @@ mod tests {
                 state: " queued".to_owned()
             })
         );
+    }
+
+    #[test]
+    fn from_str_accepts_valid_state_name() {
+        let result = StateName::from_str("Idle").unwrap();
+
+        assert_eq!(result, StateName::try_from("Idle").unwrap());
+    }
+
+    #[test]
+    fn from_str_rejects_invalid_state_name() {
+        assert!(StateName::from_str("").is_err());
+    }
+
+    #[test]
+    fn from_str_preserves_validation_error() {
+        assert_eq!(
+            StateName::from_str("").unwrap_err(),
+            StateName::try_from("").unwrap_err()
+        );
+    }
+
+    #[test]
+    fn state_name_can_be_parsed_from_str() {
+        let result = "Idle".parse::<StateName>().unwrap();
+
+        assert_eq!(result, StateName::try_from("Idle").unwrap());
     }
 
     #[test]

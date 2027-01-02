@@ -1,6 +1,6 @@
 // Source: MIGRATION.md
 // Section: `StateError::UnknownInitialState` for `MachineInstance` errors 
-// Compatibility: current
+// Compatibility: retired
 // Introduced: 0.4
 use statekit::{Machine, StateError};
 

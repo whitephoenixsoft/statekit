@@ -1,18 +1,15 @@
-use crate::{Machine, StateError, Transition, Transitions};
+use crate::{Machine, MachineInner, StateError, StateName, StateRegistry, Transitions};
 
 /// A builder for constructing a [`Machine`].
 ///
 /// Transitions are added with [`MachineBuilder::try_allow`] and validated
 /// immediately before being stored.
 ///
-/// [`MachineBuilder::build`] only succeeds when at least one valid transition
-/// has been configured.
-///
-/// State names are case-sensitive. Empty or whitespace-only state names,
-/// names with leading or trailing whitespace, and self-transitions are rejected.
-/// Cycles are allowed.
+/// State names are case-sensitive. Empty or whitespace-only state names, and
+/// names with leading or trailing whitespace are rejected. Cycles are allowed.
 #[derive(Debug)]
 pub struct MachineBuilder {
+    states: StateRegistry,
     transitions: Transitions,
 }
 
@@ -20,6 +17,7 @@ impl MachineBuilder {
     /// Creates an empty builder.
     pub(crate) fn new() -> Self {
         Self {
+            states: StateRegistry::new(),
             transitions: Transitions::new(),
         }
     }
@@ -27,10 +25,6 @@ impl MachineBuilder {
     /// Adds an allowed transition from one state to another.
     ///
     /// Adding the same transition more than once has no additional effect.
-    ///
-    /// # Panics
-    ///
-    /// Panics if either state name is invalid or the transition is a self-transition.
     #[deprecated(
         since = "0.2.0",
         note = "use `try_allow` to handle invalid transitions without panicking"
@@ -50,19 +44,14 @@ impl MachineBuilder {
     ///
     /// - [`StateError::AmbiguousStateName`] if an endpoint has leading or trailing
     ///   Unicode whitespace.
-    /// - [`StateError::SelfTransition`] if a transition has identical endpoints.
     /// - [`StateError::EmptyState`] if an endpoint is empty or whitespace-only.
     ///
     /// # Examples
     /// ```
     /// use statekit::{Machine, StateError};
     ///
-    /// let result = Machine::builder().try_allow("a", "a");
+    /// Machine::builder().try_allow("a", "a")?;
     ///
-    /// assert!(matches!(
-    ///     result,
-    ///     Err(StateError::SelfTransition { state }) if state == "a"
-    /// ));
     /// # Ok::<(), StateError>(())
     /// ```
     pub fn try_allow(
@@ -70,36 +59,55 @@ impl MachineBuilder {
         from: impl AsRef<str>,
         to: impl AsRef<str>,
     ) -> Result<Self, StateError> {
-        let transition = Transition::try_new(from, to)?;
+        let source = StateName::try_from(from.as_ref())?;
+        let target = StateName::try_from(to.as_ref())?;
 
-        self.transitions.add(transition);
+        let source_id = self.states.get_or_insert(source);
+        let target_id = self.states.get_or_insert(target);
+        self.transitions.insert(source_id, target_id);
+
+        Ok(self)
+    }
+
+    /// Adds a state that may not already be part of a transition.
+    ///
+    /// Adding the same state more than once has no additional effect.
+    ///
+    /// # Errors
+    ///
+    /// Returns:
+    ///
+    /// - [`StateError::AmbiguousStateName`] if a state has leading or trailing
+    ///   Unicode whitespace.
+    /// - [`StateError::EmptyState`] if a state is empty or whitespace-only.
+    ///
+    /// # Examples
+    /// ```
+    /// use statekit::{Machine, StateError};
+    ///
+    /// Machine::builder().try_state("a")?;
+    ///
+    /// # Ok::<(), StateError>(())
+    /// ```
+    pub fn try_state(mut self, state: impl AsRef<str>) -> Result<Self, StateError> {
+        let state = StateName::try_from(state.as_ref())?;
+
+        _ = self.states.get_or_insert(state);
 
         Ok(self)
     }
 
     /// Builds an immutable [`Machine`].
     ///
-    /// # Errors
-    ///
-    /// Returns [`StateError::NoTransitions`] if no transitions were configured.
-    ///
     /// # Examples
     /// ```
     /// use statekit::{Machine, StateError};
     ///
     /// let builder = Machine::builder();
-    ///
-    /// assert!(matches!(
-    ///     builder.build(),
-    ///     Err(StateError::NoTransitions)
-    /// ));
     /// ```
     pub fn build(self) -> Result<Machine, StateError> {
-        if self.transitions.is_empty() {
-            return Err(StateError::NoTransitions);
-        }
-
-        Ok(Machine::new(self.transitions))
+        let machine = MachineInner::new(self.states, self.transitions);
+        Ok(Machine::new(machine))
     }
 
     /// Returns the number of unique transitions added to the state machine.
@@ -120,7 +128,7 @@ impl MachineBuilder {
         self.transitions.len()
     }
 
-    /// Returns the number of unique states used by the configured transitions.
+    /// Returns the number of unique states used by the configured machine.
     ///
     /// # Examples
     /// ```
@@ -135,13 +143,34 @@ impl MachineBuilder {
     /// # Ok::<(), StateError>(())
     /// ```
     pub fn state_count(&self) -> usize {
-        self.transitions.state_count()
+        self.states.len()
+    }
+
+    /// Returns whether there are no states and transitions.
+    ///
+    /// # Examples
+    /// ```
+    /// use statekit::{Machine, StateError};
+    ///
+    /// let builder = Machine::builder();
+    ///
+    /// assert!(builder.is_empty());
+    /// ```
+    pub fn is_empty(&self) -> bool {
+        self.states.len() == 0 && self.transitions.len() == 0
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    impl MachineBuilder {
+        ///Function to assist with testing machine inner
+        pub(crate) fn build_inner(self) -> Result<MachineInner, StateError> {
+            Ok(MachineInner::new(self.states, self.transitions))
+        }
+    }
 
     mod empty {
         use super::*;
@@ -158,6 +187,31 @@ mod tests {
             let builder = MachineBuilder::new();
 
             assert_eq!(builder.transition_count(), 0);
+        }
+
+        #[test]
+        fn is_empty_new_builder_returns_true() {
+            let builder = MachineBuilder::new();
+
+            assert!(builder.is_empty());
+        }
+
+        #[test]
+        fn is_empty_adding_transition_is_not_empty() -> Result<(), StateError> {
+            let builder = MachineBuilder::new().try_allow("1", "1")?;
+
+            assert!(!builder.is_empty());
+
+            Ok(())
+        }
+
+        #[test]
+        fn is_empty_adding_state_is_not_empty() -> Result<(), StateError> {
+            let builder = MachineBuilder::new().try_state("1")?;
+
+            assert!(!builder.is_empty());
+
+            Ok(())
         }
     }
 
@@ -194,13 +248,6 @@ mod tests {
         use super::*;
 
         #[test]
-        fn build_empty_returns_no_transitions() {
-            let builder = MachineBuilder::new();
-
-            assert!(matches!(builder.build(), Err(StateError::NoTransitions)));
-        }
-
-        #[test]
         fn build_allows_cycles() -> Result<(), StateError> {
             let machine = MachineBuilder::new()
                 .try_allow("start", "finish")?
@@ -211,10 +258,48 @@ mod tests {
 
             Ok(())
         }
+
+        #[test]
+        fn build_allows_empty_machine() -> Result<(), StateError> {
+            let machine = MachineBuilder::new().build();
+
+            assert!(machine.is_ok());
+
+            Ok(())
+        }
     }
 
     mod try_allow {
         use super::*;
+
+        #[test]
+        fn try_allow_self_transition_has_one_state() -> Result<(), StateError> {
+            let builder = MachineBuilder::new().try_allow("1", "1")?;
+
+            assert_eq!(builder.state_count(), 1);
+
+            Ok(())
+        }
+
+        #[test]
+        fn try_allow_self_transition_is_one_transition() -> Result<(), StateError> {
+            let builder = MachineBuilder::new().try_allow("1", "1")?;
+
+            assert_eq!(builder.transition_count(), 1);
+
+            Ok(())
+        }
+
+        #[test]
+        fn try_allow_self_transition_twice_is_one_transition() -> Result<(), StateError> {
+            let builder = MachineBuilder::new()
+                .try_allow("1", "1")?
+                .try_allow("1", "1")?;
+
+            assert_eq!(builder.transition_count(), 1);
+
+            Ok(())
+        }
 
         #[test]
         fn try_allow_once_has_two_states() -> Result<(), StateError> {
@@ -370,17 +455,6 @@ mod tests {
         }
 
         #[test]
-        fn try_allow_error_transition_to_self() {
-            let builder = MachineBuilder::new();
-            let result = builder.try_allow("start", "start");
-
-            assert!(matches!(
-                result,
-                Err(StateError::SelfTransition { ref state }) if state == "start"
-            ));
-        }
-
-        #[test]
         fn try_allow_error_for_empty_source_state() {
             let result = MachineBuilder::new().try_allow("", "running");
 
@@ -411,6 +485,67 @@ mod tests {
             assert!(matches!(
                     result,
                     Err(StateError::AmbiguousStateName { ref state }) if state == "start "
+            ));
+        }
+    }
+
+    mod try_state {
+        use super::*;
+
+        #[test]
+        fn try_state_adds_state_count() -> Result<(), StateError> {
+            let builder = MachineBuilder::new();
+            let builder = builder.try_state("1")?;
+
+            assert_eq!(builder.state_count(), 1);
+
+            Ok(())
+        }
+
+        #[test]
+        fn try_state_no_transitions() -> Result<(), StateError> {
+            let builder = MachineBuilder::new();
+            let builder = builder.try_state("1")?;
+
+            assert_eq!(builder.transition_count(), 0);
+
+            Ok(())
+        }
+
+        #[test]
+        fn try_state_duplicate_state_not_counted() -> Result<(), StateError> {
+            let builder = MachineBuilder::new();
+            let builder = builder.try_state("1")?.try_state("1")?;
+
+            assert_eq!(builder.state_count(), 1);
+
+            Ok(())
+        }
+
+        #[test]
+        fn try_state_is_case_sensitive() -> Result<(), StateError> {
+            let builder = MachineBuilder::new();
+            let builder = builder.try_state("a")?.try_state("A")?;
+
+            assert_eq!(builder.state_count(), 2);
+
+            Ok(())
+        }
+
+        #[test]
+        fn try_state_error_for_empty_state() {
+            let result = MachineBuilder::new().try_state("");
+
+            assert!(matches!(result, Err(StateError::EmptyState)));
+        }
+
+        #[test]
+        fn try_state_errors_for_ambiguous_state() {
+            let result = MachineBuilder::new().try_state("running ");
+
+            assert!(matches!(
+                result,
+                Err(StateError::AmbiguousStateName { ref state }) if state == "running "
             ));
         }
     }
