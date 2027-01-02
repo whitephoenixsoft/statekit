@@ -3,7 +3,7 @@ project: statekit
 category: planning
 version: 0.5
 status: active
-review-status: needs-review
+review-status: reviewed
 ---
 
 # Statekit Implementation Roadmap
@@ -151,8 +151,11 @@ Todo:
 - move old README examples to retired compile-time tests (done)
 - add new README examples to document compile-time tests (done)
 - migration guide updates (done)
-- change log updates
+- fix historical migration compile tests (done)
+- change log updates (done)
+- final review 
 - update GitHub description 
+- close out roadmap for the phase 
 
 Items to address:
 - States may exist independently of transitions (done)
