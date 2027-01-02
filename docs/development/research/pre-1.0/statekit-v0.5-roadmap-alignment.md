@@ -3,7 +3,7 @@ project: statekit
 category: review
 version: 0.5
 status: draft
-review-status: needs-review
+review-status: reviewed
 ---
 # Statekit v0.5 Roadmap Alignment
 

@@ -3,7 +3,7 @@ project: statekit
 category: planning
 version: 1
 status: draft
-review-status: needs-review
+review-status: reviewed
 ---
 
 # Statekit Implementation Roadmap Post 1.0

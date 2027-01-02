@@ -128,7 +128,7 @@ Items to address:
 - An instance still requires a known initial state (done)
 - Terminality is only for existing states. This is a breaking change to 0.4 (done)
 
-### Phase 8 - Additional Data Structure Functions (v0.5)
+### Phase 8 - Additional Data Structure Functions (v0.5) -- COMPLETED
 
 **Goal:** Add API that further support for direct neighbor analysis.
 
@@ -153,9 +153,9 @@ Todo:
 - migration guide updates (done)
 - fix historical migration compile tests (done)
 - change log updates (done)
-- final review 
-- update GitHub description 
-- close out roadmap for the phase 
+- final review (done)
+- update GitHub description (done)
+- close out roadmap for the phase (done)
 
 Items to address:
 - States may exist independently of transitions (done)

@@ -4,7 +4,7 @@ category: specification
 category-level: detailed
 status: draft
 version: 0.5
-review-status: needs-review
+review-status: reviewed
 ---
 # Statekit Detailed Specification
 
