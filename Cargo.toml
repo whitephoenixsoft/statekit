@@ -20,7 +20,8 @@ keywords = [
 
 exclude = [
  "docs/development/**",
- ".gitignore"
+ ".gitignore",
+ ".github/**"
 ]
 
 [[bench]]
