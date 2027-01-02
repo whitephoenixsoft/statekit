@@ -128,7 +128,7 @@ impl MachineBuilder {
         self.transitions.len()
     }
 
-    /// Returns the number of unique states used by the configured transitions.
+    /// Returns the number of unique states used by the configured machine.
     ///
     /// # Examples
     /// ```

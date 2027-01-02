@@ -3,7 +3,7 @@ project: statekit
 category: foundation
 version: 0.5
 status: active
-review-status: needs-review
+review-status: reviewed
 ---
 # Project Core 
 ## Purpose
@@ -14,7 +14,7 @@ It is not intended to replace specifications, roadmaps, tests, benchmarks, sourc
 
 ## Project Identity
 
-A lightweight, immutable structure for validating, inspecting, and analyzing directed state relationships.
+A lightweight, immutable state-machine data structure for validation, inspection, and traversal.
 
 ## Capabilities 
 

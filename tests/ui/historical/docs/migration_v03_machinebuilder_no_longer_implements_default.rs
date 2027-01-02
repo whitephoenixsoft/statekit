@@ -1,6 +1,6 @@
 // Source: MIGRATION.md
 // Section: `MachineBuilder` no longer implements `Default` or `PartialEq`
-// Compatibility: current
+// Compatibility: retired
 // Introduced: 0.3
 use statekit::Machine;
 

@@ -1,6 +1,6 @@
 // Source: README.md
 // Section: Terminality
-// Compatibility: current
+// Compatibility: retired
 // Introduced: 0.4
 use statekit::{Machine, StateError};
 

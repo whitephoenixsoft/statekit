@@ -41,8 +41,7 @@ impl StateRegistry {
         None
     }
 
-    /// Returns the count of the unique source and target states in
-    /// the collection.
+    /// Returns the count of the unique states in the collection.
     pub(crate) fn len(&self) -> usize {
         self.states.len()
     }

@@ -4,7 +4,7 @@ category: specification
 category-level: foundational
 version: 0.5
 status: active
-review-status: needs-review
+review-status: reviewed
 ---
 # Statekit Specification
 

@@ -3,18 +3,25 @@ name = "statekit"
 version = "0.5.0"
 edition = "2024"
 rust-version = "1.88"
-description = "An immutable state-machine for validating predefined transitions."
 license = "MIT"
 repository = "https://github.com/whitephoenixsoft/statekit"
 homepage = "https://github.com/whitephoenixsoft/statekit"
 documentation = "https://docs.rs/statekit"
 readme = "README.md"
-keywords = ["state-machine", "fsm", "validation", "graph", "data-structure"]
 categories = ["data-structures"]
+description = "A lightweight, immutable state-machine data structure for validation, inspection, and traversal."
+keywords = [
+    "state-machine",
+    "fsm",
+    "graph",
+    "data-structures",
+    "validation"
+]
 
 exclude = [
  "docs/development/**",
- ".gitignore"
+ ".gitignore",
+ ".github/**"
 ]
 
 [[bench]]

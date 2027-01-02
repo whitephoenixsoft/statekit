@@ -61,7 +61,7 @@ impl MachineInner {
         self.states.len()
     }
 
-    /// Returns whether `state` appears as either endpoint of a transition.
+    /// Returns whether `state` exists in the machine definition.
     pub(crate) fn contains_state(&self, state: &str) -> bool {
         self.states.id_of_name(state).is_some()
     }
@@ -82,7 +82,7 @@ impl MachineInner {
             .map(|&id| self.safe_resolve_id(id))
     }
 
-    /// Returns an iterator over all unique source and target states.
+    /// Returns an iterator over all unique states.
     pub(crate) fn states(&self) -> impl Iterator<Item = &str> {
         self.states.states().map(|state_name| state_name.as_str())
     }

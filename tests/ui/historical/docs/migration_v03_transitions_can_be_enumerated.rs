@@ -1,6 +1,6 @@
 // Source: MIGRATION.md
 // Section: Transitions can be enumerated directly
-// Compatibility: current
+// Compatibility: retired
 // Introduced: 0.3
 use statekit::{Machine, StateError};
 

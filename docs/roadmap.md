@@ -3,7 +3,7 @@ project: statekit
 category: planning
 version: 0.5
 status: active
-review-status: needs-review
+review-status: reviewed
 ---
 
 # Statekit Implementation Roadmap
@@ -113,7 +113,6 @@ Consider:
 - updating the project core to remove opinionated restrictions (done)
 - updating iterators to support new infrastructure ie empty transitions (done)
 - updating specification to match the new architecture (done)
-
 Todo:
 - update specification (done)
 - change existing validation to match Invariant changes (done)
@@ -129,7 +128,7 @@ Items to address:
 - An instance still requires a known initial state (done)
 - Terminality is only for existing states. This is a breaking change to 0.4 (done)
 
-### Phase 8 - Additional Data Structure Functions (v0.5)
+### Phase 8 - Additional Data Structure Functions (v0.5) -- COMPLETED
 
 **Goal:** Add API that further support for direct neighbor analysis.
 
@@ -144,10 +143,19 @@ Todo:
 - update specification (done)
 - adding additional api tests (done)
 - update outline documents (done)
-- update README with new examples 
+- update README and add new examples (done)
 - add doc tests (done)
-- update GitHub description 
-- move broken document example tests to compile-test fail doc folder
+- add missing unit tests for state_name fromstr (done)
+- change cargo tags and description (done)
+- change the lib.rs introduction (done)
+- move old README examples to retired compile-time tests (done)
+- add new README examples to document compile-time tests (done)
+- migration guide updates (done)
+- fix historical migration compile tests (done)
+- change log updates (done)
+- final review (done)
+- update GitHub description (done)
+- close out roadmap for the phase (done)
 
 Items to address:
 - States may exist independently of transitions (done)
@@ -173,6 +181,7 @@ Consider:
 **Goal:** Complete queries for direct neighbors and allow machine instance to find its direct neighbors while traversing.
 
 Consider:
+- changing machine `sources` to include isolated states because the have no incoming transitions.
 - adding `sources_to` for iterating incoming states.
 - adding `is_source` for states with no incoming transactions. 
 - adding `sources` to machine instance, mapping to `machine.sources_to`.
@@ -189,7 +198,6 @@ Items to address:
 - self transitions are not isolated, a source, or terminal.
 - states with both incoming and outgoing transitions are not isolated, a source, or terminal.
 - `is_source` classifies states mathematically if they are a source, regardless of a transition.
-- `sources` and `sources_to` is strictly based on states in a transition.
 
 ### Phase 11 - Reference Model
 **Goal:** Establish an executable semantic baseline
